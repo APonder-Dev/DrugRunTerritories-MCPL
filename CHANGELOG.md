@@ -17,6 +17,8 @@ First development build.
 - Progression wrote one database row per harvest, sale and job. Writes are now merged per faction and flushed every
   5 seconds and on shutdown, with failed writes retried.
 - A capture duration equal to or longer than the ownership duration is rejected at load.
+- HikariCP's routine startup and shutdown messages are hidden; the console shows only the plugin's own "Database ready" line.
+  Pool warnings and errors still show.
 
 ### Added (DrugLab hooks)
 - CROP_GROWTH and PROCESSING_SPEED territory bonuses now apply through DrugLab's new `ModifierProvider` service.

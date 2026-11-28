@@ -32,6 +32,29 @@ public final class HikariDataStore implements DataStore {
     private final ThreadPoolExecutor executor;
     private final Logger logger;
 
+    /**
+     * Hides HikariCP's routine INFO messages ("Starting...", "Added connection", "Start completed")
+     * so the console shows only the plugin's own "Database ready" line. Warnings and errors from the
+     * pool still show.
+     *
+     * <p>HikariCP logs through Paper's Log4j, and only Log4j's core (on the server, not in the API)
+     * can change a logger's level, so it is reached by reflection. If it is missing (tests, or a
+     * server with a different logging setup), the messages simply keep showing.
+     */
+    static boolean quietPoolLogs(Logger logger) {
+        // HikariDataSource is relocated by the shade plugin, so at runtime this is the shaded package name.
+        String name = HikariDataSource.class.getPackageName();
+        try {
+            Class.forName("org.apache.logging.log4j.core.config.Configurator")
+                    .getMethod("setLevel", String.class, org.apache.logging.log4j.Level.class)
+                    .invoke(null, name, org.apache.logging.log4j.Level.WARN);
+            return true;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            logger.fine("Could not lower the HikariCP log level: " + e);
+            return false;
+        }
+    }
+
     public HikariDataStore(StorageSettings settings, Path dataFolder, int threads, int queueSize, Logger logger) {
         this.settings = settings;
         this.logger = logger;
@@ -55,6 +78,7 @@ public final class HikariDataStore implements DataStore {
             config.addDataSourceProperty("prepStmtCacheSize", "100");
         }
         config.setConnectionTimeout(settings.connectionTimeout().toMillis());
+        quietPoolLogs(logger);
         this.dataSource = new HikariDataSource(config);
         if (sqlite) {
             try (Connection c = dataSource.getConnection(); Statement s = c.createStatement()) {
