@@ -38,6 +38,9 @@ dependencies:
       join-classpath: true
 
 permissions:
+  drugrun.fund.admin:
+    description: Add money to the Season Fund without paying (/fund add, used by menus)
+    default: op
   drugrun.family.admin:
     description: Force the Family Wars weekly settlement (/family settle)
     default: op

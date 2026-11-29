@@ -90,6 +90,7 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
     private dev.aponder.drugrun.territories.families.FamilyService families;
     private volatile dev.aponder.drugrun.territories.stalls.StallSettings stallSettings;
     private dev.aponder.drugrun.territories.stalls.StallService stalls;
+    private volatile dev.aponder.drugrun.territories.fund.SeasonFund.Settings fundSettings;
     private TerritoryService territories;
     private ProgressionService progression;
     private IncomeService income;
@@ -242,6 +243,12 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
             pm.registerEvents(stalls, this);
             registerCommand("stall", "Rent a shop stall", List.of("stalls"), stalls);
         }
+        fundSettings = dev.aponder.drugrun.territories.fund.SeasonFund.Settings.from(loadYaml("fund.yml", true));
+        dev.aponder.drugrun.territories.fund.SeasonFund fund = new dev.aponder.drugrun.territories.fund.SeasonFund(dataStore,
+                () -> fundSettings, () -> economy, messages, mainThread, getLogger());
+        fund.load();
+        registerCommand("fund", "The Season Fund: a server-wide goal", List.of("seasonfund"), fund);
+        TerritoryPlaceholders.hookFund(fund);
         TerritoryPlaceholders.hook(families, streets.bountiesEnabled() ? bountyService : null, dailyStreaks,
                 v -> economy == null ? String.format(java.util.Locale.ROOT, "%,.0f", v) : economy.format(v));
         getServer().getServicesManager().register(DrugRunTerritoriesApi.class, new ApiImpl(territories, progression, factions, policy),
@@ -369,6 +376,7 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         streets = dev.aponder.drugrun.territories.streets.StreetsSettings.from(loadYaml("streets.yml", true));
         familySettings = dev.aponder.drugrun.territories.families.FamilySettings.from(loadYaml("families.yml", true));
         stallSettings = dev.aponder.drugrun.territories.stalls.StallSettings.from(loadYaml("stalls.yml", true));
+        fundSettings = dev.aponder.drugrun.territories.fund.SeasonFund.Settings.from(loadYaml("fund.yml", true));
         economy = hookEconomy(next);
         income.reconfigure(next.income(), economy);
         display.clear();

@@ -1,0 +1,6 @@
+# The Season Fund: a server-wide goal. /fund give puts money in (it is gone: a money sink); legacy challenge fees are
+# added with /fund add. When the fund reaches the goal, these console commands run and the fund starts over.
+enabled: true
+goal: 5000000
+minimum: 1000
+on-complete: []

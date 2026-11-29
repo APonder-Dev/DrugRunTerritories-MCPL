@@ -157,6 +157,16 @@ stall:
   list-line: "<gray><group>:</gray> <white><free>/<total> free</white> <gray>-</gray> <price> <gray>per week</gray>"
   list-free: "<gray>Free:</gray> <white><stalls></white>"
 
+fund:
+  disabled: "<prefix><gray>The Season Fund is closed.</gray>"
+  players-only: "<prefix><red>Only players can give to the fund.</red>"
+  no-permission: "<prefix><red>You can't do that.</red>"
+  usage: "<prefix><gray>Usage:</gray> <yellow>/fund give <amount></yellow> <gray>(at least</gray> <minimum><gray>)</gray>"
+  no-money: "<prefix><red>You don't have</red> <amount><red>.</red>"
+  thanks: "<prefix><gold>Thanks! <amount> went into the Season Fund.</gold>"
+  status: "<prefix><gold>Season Fund:</gold> <white><amount></white> <gray>/</gray> <white><goal></white> <gray>(<percent>%). Filled</gray> <white><completions></white> <gray>time(s). When it fills, the whole server gets a boost.</gray> <gray>Chip in:</gray> <yellow>/fund give</yellow> <gray>+ an amount</gray>"
+  completed: "<prefix><gold><bold>The Season Fund reached <goal>!</bold></gold> <gray>Server-wide boost incoming.</gray>"
+
 bounty:
   usage: "<prefix><gray>Usage:</gray> <yellow>/bounty set <player> <amount></yellow> <gray>|</gray> <yellow>/bounty check <player></yellow> <gray>|</gray> <yellow>/bounty list</yellow>"
   players-only: "<prefix><red>Only players can place bounties.</red>"

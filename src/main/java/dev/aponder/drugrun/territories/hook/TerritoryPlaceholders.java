@@ -90,9 +90,27 @@ public final class TerritoryPlaceholders extends PlaceholderExpansion {
         if (format != null) money = format;
     }
 
+    private static volatile dev.aponder.drugrun.territories.fund.SeasonFund fund;
+
+    /** Hooks the Season Fund into the placeholders. */
+    public static void hookFund(dev.aponder.drugrun.territories.fund.SeasonFund f) {
+        fund = f;
+    }
+
     @Override
     public String onRequest(OfflinePlayer player, String params) {
         String p = params.toLowerCase(Locale.ROOT);
+        if (p.startsWith("fund")) {
+            var f = fund;
+            if (f == null) return "0";
+            return switch (p) {
+                case "fund" -> money.apply(f.amount());
+                case "fund_goal" -> money.apply(f.goal());
+                case "fund_percent" -> String.valueOf(f.percent());
+                case "fund_completions" -> String.valueOf(f.completions());
+                default -> null;
+            };
+        }
         if (p.equals("bounty")) {
             return bounties == null || player == null ? "0" : money.apply(bounties.bountyOn(player.getUniqueId()));
         }

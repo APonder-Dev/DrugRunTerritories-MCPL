@@ -5,6 +5,7 @@ All notable changes to DrugRunTerritories. Versions follow [Semantic Versioning]
 ## [0.1.0-SNAPSHOT] - 2026-11-24
 
 ### Added (Season 5)
+- Season Fund (`fund.yml`, `/fund`): a community money goal that runs commands when it fills. See docs/FUND.md.
 - Family Wars (`families.yml`, `/family`): four story families score points from sales, station jobs, captures,
   defenses, vault raids and rival kills; weekly winner and runner-up rewards. See docs/FAMILIES.md.
 - Shop stall rentals (`stalls.yml`, `/stall`) on WorldGuard regions. See docs/STALLS.md.
