@@ -79,6 +79,13 @@ public final class BountyService implements Listener, BasicCommand {
         });
     }
 
+    /** The {@code n}-th highest bounty (1-based), or {@code null}. */
+    public Map.Entry<UUID, Double> top(int n) {
+        List<Map.Entry<UUID, Double>> all = new ArrayList<>(bounties.entrySet());
+        all.sort(Map.Entry.<UUID, Double>comparingByValue(Comparator.reverseOrder()));
+        return n >= 1 && n <= all.size() ? all.get(n - 1) : null;
+    }
+
     public double bountyOn(UUID player) {
         return bounties.getOrDefault(player, 0D);
     }

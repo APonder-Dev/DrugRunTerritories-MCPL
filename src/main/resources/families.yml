@@ -1,0 +1,35 @@
+# Family Wars: every player joins one of the story families for the whole season.
+# Families score points; each week (Monday to Sunday) the top family's active members are rewarded.
+enabled: true
+families:
+  corpi:
+    name: "<gold>The Corpi</gold>"
+    motto: "Old money. Older grudges."
+  saviors:
+    name: "<dark_red>The Saviors</dark_red>"
+    motto: "We were here before the walls."
+  docks:
+    name: "<aqua>The Docks Crew</aqua>"
+    motto: "Everything comes in by water."
+  night:
+    name: "<dark_purple>The Night Express</dark_purple>"
+    motto: "Gone before sunrise."
+join:
+  balance-margin: 3          # can't join a family with 3+ more members than the smallest one
+  switch-cooldown-days: 14   # switching families resets your own contribution
+points:
+  per-1000-sold: 1           # dealer sales: 1 point per $1,000
+  per-station-job: 0.5       # collected station jobs
+  capture: 50                # territory capture, shared by the faction's online members
+  defense: 25                # successful territory defense
+  vault-raid: 100            # the bank vault (replaces capture points)
+  rival-kill: 3              # kill on a rival family member (faction kill policy applies)
+  same-victim-seconds: 600   # the same victim only counts once per 10 minutes
+weekly:
+  min-contribution: 10       # weekly points a member needs to share the reward
+  winner-rewards:
+  - "eco give %player% 25000"
+  - "cr give to %player% rare 2"
+  runner-up-rewards:
+  - "eco give %player% 10000"
+  - "cr give to %player% vote 2"

@@ -32,6 +32,7 @@ public final class DailyStreakService implements Listener {
     private final Messages messages;
     private final Executor mainThread;
     private final Logger logger;
+    private final java.util.Map<UUID, Integer> streaks = new java.util.concurrent.ConcurrentHashMap<>();
 
     public DailyStreakService(DataStore store, Supplier<StreetsSettings> settings, Messages messages, Executor mainThread, Logger logger) {
         this.store = store;
@@ -73,6 +74,7 @@ public final class DailyStreakService implements Listener {
             }
             int next = nextStreak(lastDay, streak, today);
             if (next < 0) {
+                streaks.put(id, streak);
                 return -1;
             }
             try (PreparedStatement del = c.prepareStatement("DELETE FROM " + table + " WHERE player = ?")) {
@@ -90,11 +92,17 @@ public final class DailyStreakService implements Listener {
             if (streak == null || streak < 0) {
                 return;
             }
+            streaks.put(id, streak);
             mainThread.execute(() -> reward(id, streak));
         }).exceptionally(t -> {
             logger.log(Level.WARNING, "Could not update the daily streak of " + player.getName(), t);
             return null;
         });
+    }
+
+    /** The player's current login streak (0 until their first join this session is processed). */
+    public int streakOf(UUID player) {
+        return streaks.getOrDefault(player, 0);
     }
 
     private void reward(UUID id, int streak) {

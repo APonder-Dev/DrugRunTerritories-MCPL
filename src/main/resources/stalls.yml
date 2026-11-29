@@ -1,0 +1,12 @@
+# Shop stalls: WorldGuard regions that deny build/interact/chest access to non-members.
+# /stall rent makes the player the region's only member for the paid time.
+enabled: false
+world: world
+max-per-player: 1
+period-days: 7
+max-prepaid-periods: 4    # rent can be paid up to 4 periods ahead
+groups:
+  market:
+    rent: 10000
+    permission: ""
+    regions: []

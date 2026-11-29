@@ -4,6 +4,13 @@ All notable changes to DrugRunTerritories. Versions follow [Semantic Versioning]
 
 ## [0.1.0-SNAPSHOT] - 2026-11-24
 
+### Added (Season 5)
+- Family Wars (`families.yml`, `/family`): four story families score points from sales, station jobs, captures,
+  defenses, vault raids and rival kills; weekly winner and runner-up rewards. See docs/FAMILIES.md.
+- Shop stall rentals (`stalls.yml`, `/stall`) on WorldGuard regions. See docs/STALLS.md.
+- Placeholders for families, family/bounty top lists, bounty and login streak.
+- Storage migrations 4 and 5.
+
 First development build.
 
 ### Added (2026-11-29)

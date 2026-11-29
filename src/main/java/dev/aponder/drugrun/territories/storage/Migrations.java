@@ -26,7 +26,9 @@ public final class Migrations {
     public static final List<Migration> ALL = List.of(
             new Migration(1, "initial schema", Migrations::v1),
             new Migration(2, "sale and processing statistics", Migrations::v2),
-            new Migration(3, "bounties and daily streaks", Migrations::v3));
+            new Migration(3, "bounties and daily streaks", Migrations::v3),
+            new Migration(4, "family wars", Migrations::v4),
+            new Migration(5, "shop stall rentals", Migrations::v5));
 
     private Migrations() {
     }
@@ -85,6 +87,38 @@ public final class Migrations {
                         + "faction_id VARCHAR(64) NULL,"
                         + "event VARCHAR(32) NOT NULL,"
                         + "occurred_at BIGINT NOT NULL)");
+    }
+
+    private static List<String> v5(DataStore db) {
+        return List.of(
+                "CREATE TABLE IF NOT EXISTS " + db.table("stalls") + " ("
+                        + "region VARCHAR(64) NOT NULL PRIMARY KEY,"
+                        + "renter VARCHAR(36) NOT NULL,"
+                        + "paid_until BIGINT NOT NULL)",
+                "CREATE TABLE IF NOT EXISTS " + db.table("stall_returns") + " ("
+                        + "player VARCHAR(36) NOT NULL,"
+                        + "created_at BIGINT NOT NULL,"
+                        + "data TEXT NOT NULL,"
+                        + "PRIMARY KEY (player, created_at))");
+    }
+
+    private static List<String> v4(DataStore db) {
+        return List.of(
+                "CREATE TABLE IF NOT EXISTS " + db.table("family_members") + " ("
+                        + "player VARCHAR(36) NOT NULL PRIMARY KEY,"
+                        + "family VARCHAR(32) NOT NULL,"
+                        + "joined_at BIGINT NOT NULL,"
+                        + "week_points DOUBLE NOT NULL,"
+                        + "season_points DOUBLE NOT NULL,"
+                        + "pending VARCHAR(16))",
+                "CREATE TABLE IF NOT EXISTS " + db.table("family_points") + " ("
+                        + "family VARCHAR(32) NOT NULL,"
+                        + "week BIGINT NOT NULL,"
+                        + "points DOUBLE NOT NULL,"
+                        + "PRIMARY KEY (family, week))",
+                "CREATE TABLE IF NOT EXISTS " + db.table("family_meta") + " ("
+                        + "meta_key VARCHAR(32) NOT NULL PRIMARY KEY,"
+                        + "meta_value VARCHAR(255) NOT NULL)");
     }
 
     private static List<String> v3(DataStore db) {

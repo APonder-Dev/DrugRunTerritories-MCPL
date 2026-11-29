@@ -74,9 +74,40 @@ public final class TerritoryPlaceholders extends PlaceholderExpansion {
         return true;
     }
 
+    private static volatile dev.aponder.drugrun.territories.families.FamilyService families;
+    private static volatile dev.aponder.drugrun.territories.streets.BountyService bounties;
+    private static volatile dev.aponder.drugrun.territories.streets.DailyStreakService streaks;
+    private static volatile java.util.function.Function<Double, String> money = v -> String.format(Locale.ROOT, "%,.0f", v);
+
+    /** Hooks the street and family services into the placeholders (any may be null). */
+    public static void hook(dev.aponder.drugrun.territories.families.FamilyService f,
+                            dev.aponder.drugrun.territories.streets.BountyService b,
+                            dev.aponder.drugrun.territories.streets.DailyStreakService d,
+                            java.util.function.Function<Double, String> format) {
+        families = f;
+        bounties = b;
+        streaks = d;
+        if (format != null) money = format;
+    }
+
     @Override
     public String onRequest(OfflinePlayer player, String params) {
         String p = params.toLowerCase(Locale.ROOT);
+        if (p.equals("bounty")) {
+            return bounties == null || player == null ? "0" : money.apply(bounties.bountyOn(player.getUniqueId()));
+        }
+        if (p.equals("bounty_raw")) {
+            return bounties == null || player == null ? "0" : String.format(Locale.ROOT, "%.0f", bounties.bountyOn(player.getUniqueId()));
+        }
+        if (p.equals("streak")) {
+            return streaks == null || player == null ? "0" : String.valueOf(streaks.streakOf(player.getUniqueId()));
+        }
+        if (p.startsWith("familytop_") || p.startsWith("bountytop_")) {
+            return top(p);
+        }
+        if (p.startsWith("family")) {
+            return family(player, p);
+        }
         if (p.startsWith("faction_")) {
             return faction(player, p.substring("faction_".length()));
         }
@@ -131,6 +162,50 @@ public final class TerritoryPlaceholders extends PlaceholderExpansion {
             case "captures" -> String.valueOf(progress.captures());
             case "sales" -> String.valueOf(progress.itemsSold());
             case "processed" -> String.valueOf(progress.jobsProcessed());
+            default -> null;
+        };
+    }
+
+    /** familytop_<n>_<name|points> and bountytop_<n>_<name|amount>. */
+    private String top(String p) {
+        String[] parts = p.split("_");
+        if (parts.length != 3) return null;
+        int n;
+        try {
+            n = Integer.parseInt(parts[1]);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        if (parts[0].equals("familytop")) {
+            var f = families;
+            if (f == null) return parts[2].equals("name") ? "-" : "0";
+            var r = f.weekRanking();
+            if (n < 1 || n > r.size()) return parts[2].equals("name") ? "-" : "0";
+            return parts[2].equals("name") ? Messages.plain(f.name(r.get(n - 1).getKey()))
+                    : String.format(Locale.ROOT, "%,.0f", r.get(n - 1).getValue());
+        }
+        var b = bounties;
+        var e = b == null ? null : b.top(n);
+        if (e == null) return parts[2].equals("name") ? "-" : "0";
+        if (parts[2].equals("name")) {
+            String name = org.bukkit.Bukkit.getOfflinePlayer(e.getKey()).getName();
+            return name == null ? "?" : name;
+        }
+        return money.apply(e.getValue());
+    }
+
+    private String family(OfflinePlayer player, String p) {
+        var f = families;
+        if (f == null || player == null) {
+            return p.equals("family_points") || p.equals("family_rank") || p.equals("family_contribution") ? "0" : "-";
+        }
+        Optional<String> fam = f.familyOf(player.getUniqueId());
+        return switch (p) {
+            case "family", "family_name" -> fam.map(id -> Messages.plain(f.name(id))).orElse("-");
+            case "family_id" -> fam.orElse("-");
+            case "family_points" -> fam.map(id -> String.format(Locale.ROOT, "%,.0f", f.weekPoints(id))).orElse("0");
+            case "family_rank" -> fam.map(id -> String.valueOf(f.rank(id))).orElse("0");
+            case "family_contribution" -> String.format(Locale.ROOT, "%,.0f", f.contribution(player.getUniqueId()));
             default -> null;
         };
     }

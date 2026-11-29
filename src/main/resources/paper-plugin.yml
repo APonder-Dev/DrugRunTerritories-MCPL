@@ -38,6 +38,9 @@ dependencies:
       join-classpath: true
 
 permissions:
+  drugrun.family.admin:
+    description: Force the Family Wars weekly settlement (/family settle)
+    default: op
   drugrun.territories.*:
     description: All player and admin permissions. The arena bypass is granted separately.
     default: op

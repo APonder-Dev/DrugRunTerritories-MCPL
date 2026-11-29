@@ -40,6 +40,11 @@ public final class DrugLabIntegration {
      * @return whether the installed DrugLab has the hooks added after 1.0.0 (ModifierProvider,
      *         PlantDestroyEvent, ShopTransactionCompleteEvent, StationProcessCompleteEvent)
      */
+    /** Lets dealer sales and station jobs score Family Wars points. */
+    public static void setFamilies(dev.aponder.drugrun.territories.families.FamilyService families) {
+        DrugLabHookListener.families = families;
+    }
+
     public static boolean hasExtendedApi() {
         ClassLoader loader = DrugLabIntegration.class.getClassLoader();
         for (String name : new String[] {"dev.aponder.druglab.api.modifier.ModifierProvider",

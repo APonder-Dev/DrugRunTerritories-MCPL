@@ -24,6 +24,9 @@ import org.bukkit.event.Listener;
  */
 final class DrugLabHookListener implements Listener {
 
+    /** Family Wars scoring; set by the plugin when families are on. */
+    static volatile dev.aponder.drugrun.territories.families.FamilyService families;
+
     private final FactionProvider factions;
     private final ProgressionService progression;
     private final Supplier<Settings> settings;
@@ -49,6 +52,9 @@ final class DrugLabHookListener implements Listener {
         if (event.getType() != ShopTransactionEvent.Type.SELL || event.getAmount() <= 0 || !(event.getPrice() >= 0)) {
             return;
         }
+        if (families != null) {
+            families.onSale(event.getPlayer().getUniqueId(), event.getPrice());
+        }
         try {
             factions.factionOf(event.getPlayer().getUniqueId())
                     .ifPresent(f -> progression.recordSale(f.id(), event.getAmount(), event.getPrice()));
@@ -63,6 +69,9 @@ final class DrugLabHookListener implements Listener {
         Player collector = event.getCollector();
         if (collector == null) {
             return;
+        }
+        if (families != null) {
+            families.onStationJob(collector.getUniqueId());
         }
         try {
             factions.factionOf(collector.getUniqueId()).ifPresent(f -> progression.recordProcessing(f.id()));

@@ -86,6 +86,10 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
     private FactionProvider factions;
     private Messages messages;
     private volatile dev.aponder.drugrun.territories.streets.StreetsSettings streets;
+    private volatile dev.aponder.drugrun.territories.families.FamilySettings familySettings;
+    private dev.aponder.drugrun.territories.families.FamilyService families;
+    private volatile dev.aponder.drugrun.territories.stalls.StallSettings stallSettings;
+    private dev.aponder.drugrun.territories.stalls.StallService stalls;
     private TerritoryService territories;
     private ProgressionService progression;
     private IncomeService income;
@@ -218,7 +222,28 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
             pm.registerEvents(bountyService, this);
             registerCommand("bounty", "Put money on a player's head", List.of("bounties"), bountyService);
         }
-        pm.registerEvents(new dev.aponder.drugrun.territories.streets.DailyStreakService(dataStore, () -> streets, messages, mainThread, getLogger()), this);
+        dev.aponder.drugrun.territories.streets.DailyStreakService dailyStreaks = new dev.aponder.drugrun.territories.streets.DailyStreakService(dataStore, () -> streets, messages, mainThread, getLogger());
+        pm.registerEvents(dailyStreaks, this);
+        familySettings = dev.aponder.drugrun.territories.families.FamilySettings.from(loadYaml("families.yml", true));
+        families = new dev.aponder.drugrun.territories.families.FamilyService(dataStore, () -> familySettings, factions, policy,
+                messages, mainThread, getLogger());
+        families.load();
+        pm.registerEvents(families, this);
+        territories.addListener(families);
+        registerCommand("family", "Family Wars: join a story family and fight for it", List.of("families", "fw"), families);
+        if (drugLabActive && DrugLabIntegration.hasExtendedApi()) {
+            DrugLabIntegration.setFamilies(families);
+        }
+        stallSettings = dev.aponder.drugrun.territories.stalls.StallSettings.from(loadYaml("stalls.yml", true));
+        if (worldGuardActive) {
+            stalls = new dev.aponder.drugrun.territories.stalls.StallService(dataStore, () -> stallSettings, () -> economy, messages,
+                    mainThread, getLogger());
+            stalls.load();
+            pm.registerEvents(stalls, this);
+            registerCommand("stall", "Rent a shop stall", List.of("stalls"), stalls);
+        }
+        TerritoryPlaceholders.hook(families, streets.bountiesEnabled() ? bountyService : null, dailyStreaks,
+                v -> economy == null ? String.format(java.util.Locale.ROOT, "%,.0f", v) : economy.format(v));
         getServer().getServicesManager().register(DrugRunTerritoriesApi.class, new ApiImpl(territories, progression, factions, policy),
                 this, ServicePriority.Normal);
         boolean coreBridge = coreActive && CoreFactionBridge.register(this, core, factions, getLogger());
@@ -252,12 +277,24 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         }, interval, interval));
         tasks.add(getServer().getScheduler().runTaskTimer(this, income::tick, 20L * 30, 20L * 30));
         tasks.add(getServer().getScheduler().runTaskTimer(this, progression::flush, 20L * 5, 20L * 5));
+        if (families != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, () -> {
+                families.tick();
+                families.flush();
+            }, 20L * 60, 20L * 60));
+        }
+        if (stalls != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, stalls::tick, 20L * 60, 20L * 60));
+        }
     }
 
     @Override
     public void onDisable() {
         tasks.forEach(BukkitTask::cancel);
         tasks.clear();
+        if (families != null) {
+            families.flush();
+        }
         getServer().getServicesManager().unregisterAll(this);
         if (display != null) {
             display.clear();
@@ -330,6 +367,8 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         territories.replaceDefinitions(new TerritoryRegistry(defs));
         progression.reconfigure(next.progression(), next.capture().maximumPerFaction());
         streets = dev.aponder.drugrun.territories.streets.StreetsSettings.from(loadYaml("streets.yml", true));
+        familySettings = dev.aponder.drugrun.territories.families.FamilySettings.from(loadYaml("families.yml", true));
+        stallSettings = dev.aponder.drugrun.territories.stalls.StallSettings.from(loadYaml("stalls.yml", true));
         economy = hookEconomy(next);
         income.reconfigure(next.income(), economy);
         display.clear();
