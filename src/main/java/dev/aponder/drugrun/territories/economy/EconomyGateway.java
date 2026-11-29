@@ -18,6 +18,20 @@ public interface EconomyGateway {
      */
     boolean deposit(UUID player, double amount);
 
+    /** @return whether the player can pay {@code amount} (false when unsupported) */
+    default boolean has(UUID player, double amount) {
+        return false;
+    }
+
+    /**
+     * Withdraws money.
+     *
+     * @return whether the provider reports success (false when unsupported)
+     */
+    default boolean withdraw(UUID player, double amount) {
+        return false;
+    }
+
     /** @return the amount formatted by the economy provider */
     String format(double amount);
 

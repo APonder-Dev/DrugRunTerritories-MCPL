@@ -6,6 +6,10 @@ All notable changes to DrugRunTerritories. Versions follow [Semantic Versioning]
 
 First development build.
 
+### Added (2026-11-29)
+- Bounties (`/bounty`) paid on valid kills, with a tax and outlaw announcements, and a daily login streak. Both
+  configured in `streets.yml`; database migration 3 adds their tables. See docs/STREETS.md.
+
 ### Added (2026-11-28)
 - `rewards.commands` run console commands for each online member of the capturing faction (`%player%`, `%faction%`,
   `%territory%`, `%random_MIN_MAX%`). Useful for timed clashes that hand out crate keys.

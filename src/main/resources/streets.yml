@@ -1,0 +1,17 @@
+# DrugRun streets features: bounties and the daily login streak.
+bounties:
+  enabled: true
+  minimum: 1000            # smallest bounty a player can place
+  tax: 0.1                 # share taken off the top (money sink); the rest goes on the target's head
+  outlaw-threshold: 50000  # announce when a player's total bounty crosses this
+daily:
+  enabled: true
+  # One list of console commands per streak day (%player%). Missing a day restarts at day 1; after the last day it wraps.
+  rewards:
+    day1: ["eco give %player% 1000"]
+    day2: ["eco give %player% 2000"]
+    day3: ["eco give %player% 3000", "cr give to %player% vote 1"]
+    day4: ["eco give %player% 4000"]
+    day5: ["eco give %player% 5000", "cr give to %player% vote 2"]
+    day6: ["eco give %player% 6000"]
+    day7: ["eco give %player% 10000", "cr give to %player% rare 1"]

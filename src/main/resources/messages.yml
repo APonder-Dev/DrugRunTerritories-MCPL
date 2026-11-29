@@ -113,6 +113,24 @@ capture:
 raid:
   faction-raidable: "<prefix><red><defender> is now raidable!</red> <gray>(broken by <attacker>)</gray>"
 
+bounty:
+  usage: "<prefix><gray>Usage:</gray> <yellow>/bounty set <player> <amount></yellow> <gray>|</gray> <yellow>/bounty check <player></yellow> <gray>|</gray> <yellow>/bounty list</yellow>"
+  players-only: "<prefix><red>Only players can place bounties.</red>"
+  unknown-player: "<prefix><red><player> has never played here.</red>"
+  self: "<prefix><red>You can't put a bounty on yourself.</red>"
+  too-small: "<prefix><red>The smallest bounty is</red> <amount><red>.</red>"
+  no-money: "<prefix><red>You don't have</red> <amount><red>.</red>"
+  placed: "<prefix><gray>You put</gray> <gold><amount></gold> <gray>on</gray> <white><player></white><gray>'s head. Total:</gray> <gold><total></gold>"
+  outlaw: "<prefix><red><bold>OUTLAW:</bold></red> <white><player></white> <gray>has a</gray> <gold><total></gold> <gray>bounty. Hunt them down!</gray>"
+  claimed: "<prefix><white><killer></white> <gray>collected the</gray> <gold><amount></gold> <gray>bounty on</gray> <white><victim></white><gray>!</gray>"
+  check: "<prefix><white><player></white> <gray>has a bounty of</gray> <gold><amount></gold>"
+  none: "<prefix><gray>There are no bounties right now.</gray>"
+  header: "<prefix><gold>Most wanted:</gold>"
+  line: "<gray><rank>.</gray> <white><player></white> <dark_gray>-</dark_gray> <gold><amount></gold>"
+
+daily:
+  reward: "<prefix><green>Daily reward, day <day>/<days>!</green> <gray>Streak:</gray> <white><streak></white> <gray>days. Come back tomorrow to keep it going.</gray>"
+
 vault:
   escape-start: "<prefix><gold>Vault cracked!</gold> <gray>Get out of</gray> <territory> <gray>within</gray> <yellow><seconds>s</yellow> <gray>and stay alive to keep the loot.</gray>"
   escaped: "<prefix><green>You escaped</green> <territory> <green>with the loot!</green>"

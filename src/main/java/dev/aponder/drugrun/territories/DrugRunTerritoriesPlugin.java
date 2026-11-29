@@ -85,6 +85,7 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
     private DataStore dataStore;
     private FactionProvider factions;
     private Messages messages;
+    private volatile dev.aponder.drugrun.territories.streets.StreetsSettings streets;
     private TerritoryService territories;
     private ProgressionService progression;
     private IncomeService income;
@@ -209,6 +210,15 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         // 6. Public API for DrugRunCore and other plugins.
         FactionKillPolicy policy = new FactionKillPolicy(factions, () -> settings.killPolicy(), territories::registry);
         getServer().getServicesManager().register(LootKeyFactionPolicy.class, policy, this, ServicePriority.Normal);
+        streets = dev.aponder.drugrun.territories.streets.StreetsSettings.from(loadYaml("streets.yml", true));
+        dev.aponder.drugrun.territories.streets.BountyService bountyService = new dev.aponder.drugrun.territories.streets.BountyService(
+                dataStore, () -> economy, () -> streets, policy, messages, mainThread, getLogger());
+        bountyService.load();
+        if (streets.bountiesEnabled()) {
+            pm.registerEvents(bountyService, this);
+            registerCommand("bounty", "Put money on a player's head", List.of("bounties"), bountyService);
+        }
+        pm.registerEvents(new dev.aponder.drugrun.territories.streets.DailyStreakService(dataStore, () -> streets, messages, mainThread, getLogger()), this);
         getServer().getServicesManager().register(DrugRunTerritoriesApi.class, new ApiImpl(territories, progression, factions, policy),
                 this, ServicePriority.Normal);
         boolean coreBridge = coreActive && CoreFactionBridge.register(this, core, factions, getLogger());
@@ -319,6 +329,7 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         territories.reconfigure(next);
         territories.replaceDefinitions(new TerritoryRegistry(defs));
         progression.reconfigure(next.progression(), next.capture().maximumPerFaction());
+        streets = dev.aponder.drugrun.territories.streets.StreetsSettings.from(loadYaml("streets.yml", true));
         economy = hookEconomy(next);
         income.reconfigure(next.income(), economy);
         display.clear();

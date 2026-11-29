@@ -39,6 +39,20 @@ public final class VaultEconomyGateway implements EconomyGateway {
     }
 
     @Override
+    public boolean has(UUID player, double amount) {
+        return available() && amount >= 0 && economy.has(Bukkit.getOfflinePlayer(player), amount);
+    }
+
+    @Override
+    public boolean withdraw(UUID player, double amount) {
+        if (!available() || !(amount > 0) || Double.isInfinite(amount)) {
+            return false;
+        }
+        EconomyResponse response = economy.withdrawPlayer(Bukkit.getOfflinePlayer(player), amount);
+        return response != null && response.transactionSuccess();
+    }
+
+    @Override
     public String format(double amount) {
         return available() ? economy.format(amount) : String.format(Locale.ROOT, "%.2f", amount);
     }

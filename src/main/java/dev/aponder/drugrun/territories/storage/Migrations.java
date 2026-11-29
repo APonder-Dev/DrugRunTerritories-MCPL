@@ -25,7 +25,8 @@ public final class Migrations {
     /** All migrations, oldest first. */
     public static final List<Migration> ALL = List.of(
             new Migration(1, "initial schema", Migrations::v1),
-            new Migration(2, "sale and processing statistics", Migrations::v2));
+            new Migration(2, "sale and processing statistics", Migrations::v2),
+            new Migration(3, "bounties and daily streaks", Migrations::v3));
 
     private Migrations() {
     }
@@ -84,6 +85,18 @@ public final class Migrations {
                         + "faction_id VARCHAR(64) NULL,"
                         + "event VARCHAR(32) NOT NULL,"
                         + "occurred_at BIGINT NOT NULL)");
+    }
+
+    private static List<String> v3(DataStore db) {
+        return List.of(
+                "CREATE TABLE IF NOT EXISTS " + db.table("bounties") + " ("
+                        + "target VARCHAR(36) NOT NULL PRIMARY KEY,"
+                        + "amount DOUBLE NOT NULL,"
+                        + "updated_at BIGINT NOT NULL)",
+                "CREATE TABLE IF NOT EXISTS " + db.table("daily_streaks") + " ("
+                        + "player VARCHAR(36) NOT NULL PRIMARY KEY,"
+                        + "last_day BIGINT NOT NULL,"
+                        + "streak INT NOT NULL)");
     }
 
     private static List<String> v2(DataStore db) {
