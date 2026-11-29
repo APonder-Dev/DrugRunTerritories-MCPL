@@ -71,8 +71,25 @@ public record TerritoryDefinition(
     }
 
     /** One-off rewards to the capturing faction. {@code money} is paid like income. */
-    public record Rewards(long xp, long reputation, double money) {
+    /**
+     * One-off capture rewards. {@code commands} run as console once per online member of the capturing faction
+     * ({@code %player%}, {@code %faction%}, {@code %territory%}, {@code %random_MIN_MAX%}). For a {@link TerritoryType#VAULT}
+     * with {@code escapeSeconds > 0}, only members inside the capture zone at completion who are alive and outside the
+     * region when the timer ends get them.
+     */
+    public record Rewards(long xp, long reputation, double money, List<String> commands, int escapeSeconds) {
         public static final Rewards NONE = new Rewards(0, 0, 0);
+
+        public Rewards {
+            commands = commands == null ? List.of() : List.copyOf(commands);
+            if (escapeSeconds < 0) {
+                throw new IllegalArgumentException("escape-seconds must be >= 0");
+            }
+        }
+
+        public Rewards(long xp, long reputation, double money) {
+            this(xp, reputation, money, List.of(), 0);
+        }
     }
 
     public TerritoryDefinition {

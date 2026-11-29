@@ -13,5 +13,7 @@ public enum TerritoryType {
     INDUSTRIAL,
     GREENHOUSE,
     DOWNTOWN,
-    CUSTOM
+    CUSTOM,
+    /** A raid target: may sit inside another territory, and pays its reward commands only to members who escape. */
+    VAULT
 }

@@ -28,6 +28,7 @@ import dev.aponder.drugrun.territories.lootkey.FactionKillPolicy;
 import dev.aponder.drugrun.territories.progression.CaptureRewardListener;
 import dev.aponder.drugrun.territories.progression.ProgressionRepository;
 import dev.aponder.drugrun.territories.progression.ProgressionService;
+import dev.aponder.drugrun.territories.progression.RewardCommandListener;
 import dev.aponder.drugrun.territories.raid.ArenaProtectionListener;
 import dev.aponder.drugrun.territories.raid.DrugLabBlocks;
 import dev.aponder.drugrun.territories.raid.ExplosionListener;
@@ -181,8 +182,11 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         // 5. Listeners.
         territories.addListener(new CaptureRewardListener(progression, income, territoryRepo, System::currentTimeMillis, getLogger()));
         territories.addListener(new Announcer(messages, names, () -> settings, getLogger()));
+        RewardCommandListener rewardCommands = new RewardCommandListener(this, factions, () -> messages, getLogger());
+        territories.addListener(rewardCommands);
         var pm = getServer().getPluginManager();
         pm.registerEvents(this, this);
+        pm.registerEvents(rewardCommands, this);
         pm.registerEvents(new ExplosionListener(territories::registry, () -> settings, factions, () -> drugLabBlocks), this);
         pm.registerEvents(new ArenaProtectionListener(territories::registry, () -> settings, getLogger()), this);
         pm.registerEvents(new FactionChangeListener(territories, id -> getLogger().info("Faction " + id

@@ -113,6 +113,12 @@ capture:
 raid:
   faction-raidable: "<prefix><red><defender> is now raidable!</red> <gray>(broken by <attacker>)</gray>"
 
+vault:
+  escape-start: "<prefix><gold>Vault cracked!</gold> <gray>Get out of</gray> <territory> <gray>within</gray> <yellow><seconds>s</yellow> <gray>and stay alive to keep the loot.</gray>"
+  escaped: "<prefix><green>You escaped</green> <territory> <green>with the loot!</green>"
+  caught: "<prefix><red>You were still inside</red> <territory> <red>when time ran out. The loot is lost.</red>"
+  dropped: "<prefix><red>You went down and lost your share of the vault loot.</red>"
+
 druglab:
   plant-denied: "<prefix><red>This plant would grow into land you cannot build in.</red>"
   harvest-denied: "<prefix><red>You cannot harvest plants here.</red>"

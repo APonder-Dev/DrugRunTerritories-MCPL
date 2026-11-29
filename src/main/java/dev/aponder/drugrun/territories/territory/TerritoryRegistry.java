@@ -82,12 +82,19 @@ public final class TerritoryRegistry {
 
     /** @return the enabled territory whose region contains the block, if any */
     public Optional<TerritoryDefinition> at(String world, int x, int y, int z) {
+        TerritoryDefinition vault = null;
         for (TerritoryDefinition def : inChunk(world, x >> 4, z >> 4)) {
             if (def.region().contains(world, x, y, z)) {
-                return Optional.of(def);
+                if (def.type() != TerritoryType.VAULT) {
+                    return Optional.of(def);
+                }
+                if (vault == null) {
+                    vault = def;
+                }
             }
         }
-        return Optional.empty();
+        // A vault may sit inside a district; the district (and its protection) wins.
+        return Optional.ofNullable(vault);
     }
 
     /** @return enabled territories whose region touches the chunk */
@@ -108,7 +115,8 @@ public final class TerritoryRegistry {
     public Optional<TerritoryDefinition> overlapping(TerritoryDefinition def) {
         Region r = def.region();
         for (TerritoryDefinition other : enabled()) {
-            if (other.id().equals(def.id()) || !other.world().equals(r.world())) {
+            if (other.id().equals(def.id()) || !other.world().equals(r.world())
+                    || other.type() == TerritoryType.VAULT || def.type() == TerritoryType.VAULT) {
                 continue;
             }
             Region o = other.region();

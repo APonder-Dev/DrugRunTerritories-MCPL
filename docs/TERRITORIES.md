@@ -21,7 +21,7 @@ New districts: `/drugrun admin territory create harbour DOCKS`, then the same st
 | Key | Meaning |
 |---|---|
 | `display-name` | MiniMessage name |
-| `type` | DOCKS, INDUSTRIAL, GREENHOUSE, DOWNTOWN or CUSTOM. Descriptive only; effects come from `bonuses` and `income` |
+| `type` | DOCKS, INDUSTRIAL, GREENHOUSE, DOWNTOWN, CUSTOM or VAULT. Descriptive, except VAULT (see Vault raids) |
 | `enabled` | Disabled territories are not capturable and not protected |
 | `world`, `region.min`, `region.max` | Inclusive block box. Enabled regions may not overlap |
 | `capture.center`, `capture.radius` | Capture cylinder: horizontal distance ≤ radius, vertical distance ≤ radius. Must lie inside the region |
@@ -32,7 +32,19 @@ New districts: `/drugrun admin territory create harbour DOCKS`, then the same st
 | `pvp` | DEFAULT (leave to FactionsUUID/WorldGuard) or DENY |
 | `bonuses` | `DEALER_SELL`, `PROCESSING_SPEED`, `CROP_GROWTH` → multiplier 1.0-3.0 |
 | `income` | `amount`, `interval-minutes`, `max-payouts-per-ownership` (0 = unlimited) |
-| `rewards` | One-off `xp`, `reputation`, `money` for the capturing faction |
+| `rewards` | One-off `xp`, `reputation`, `money` for the capturing faction, plus `commands` (console, once per online member: `%player%`, `%faction%`, `%territory%`, `%random_MIN_MAX%`) and, for vaults, `escape-seconds` |
+
+## Vault raids
+
+`type: VAULT` turns a territory into a raid target. A vault may sit inside another territory (no overlap check), and the
+surrounding district keeps its protection. Use short capture overrides (for example 60 s with 2 players) and a cooldown.
+When the crew completes the capture, members standing in the capture zone get `rewards.escape-seconds` to leave the vault
+region. Those who are alive and outside when the timer ends get `rewards.commands`; dying or logging out forfeits.
+
+## Timed clashes
+
+Give districts a `schedule` (daily windows) and `rewards.commands`, for example crate keys, so each capture during a
+window pays every online member of the capturing faction.
 
 ## Capture rules
 

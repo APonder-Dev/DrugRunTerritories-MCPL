@@ -7,6 +7,10 @@ All notable changes to DrugRunTerritories. Versions follow [Semantic Versioning]
 First development build.
 
 ### Added (2026-11-28)
+- `rewards.commands` run console commands for each online member of the capturing faction (`%player%`, `%faction%`,
+  `%territory%`, `%random_MIN_MAX%`). Useful for timed clashes that hand out crate keys.
+- `type: VAULT` territories for raids: they may sit inside a district, and with `rewards.escape-seconds` only crew members who
+  survive and leave the vault region in time are rewarded.
 - When DrugRunCore is enabled, DrugRunTerritories registers DrugRunCore's `FactionProvider` service. Loot Keys can then
   skip same-faction and allied kills. DrugRunCore is not a compile-time dependency: its interface is loaded from its own
   class loader and implemented with a proxy. Lookup failures answer `UNKNOWN`, which DrugRunCore treats as deny. The

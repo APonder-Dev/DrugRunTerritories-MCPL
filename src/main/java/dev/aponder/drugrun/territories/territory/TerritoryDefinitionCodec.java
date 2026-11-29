@@ -132,7 +132,9 @@ public final class TerritoryDefinitionCodec {
         TerritoryDefinition.Rewards rewards = new TerritoryDefinition.Rewards(
                 Math.max(0, t.getLong("rewards.xp", 0)),
                 Math.max(0, t.getLong("rewards.reputation", 0)),
-                Math.max(0, t.getDouble("rewards.money", 0)));
+                Math.max(0, t.getDouble("rewards.money", 0)),
+                t.getStringList("rewards.commands"),
+                Math.max(0, t.getInt("rewards.escape-seconds", 0)));
 
         TerritoryDefinition def = new TerritoryDefinition(
                 id,
@@ -197,6 +199,12 @@ public final class TerritoryDefinitionCodec {
         root.set(p + ".rewards.xp", def.rewards().xp());
         root.set(p + ".rewards.reputation", def.rewards().reputation());
         root.set(p + ".rewards.money", def.rewards().money());
+        if (!def.rewards().commands().isEmpty()) {
+            root.set(p + ".rewards.commands", def.rewards().commands());
+        }
+        if (def.rewards().escapeSeconds() > 0) {
+            root.set(p + ".rewards.escape-seconds", def.rewards().escapeSeconds());
+        }
     }
 
     private static int[] vector(ConfigurationSection t, String path, String where) {
