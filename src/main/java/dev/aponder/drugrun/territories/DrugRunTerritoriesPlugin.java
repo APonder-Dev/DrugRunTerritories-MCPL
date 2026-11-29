@@ -13,6 +13,7 @@ import dev.aponder.drugrun.territories.config.ConfigFiles;
 import dev.aponder.drugrun.territories.config.LocalConfigFiles;
 import dev.aponder.drugrun.territories.config.Settings;
 import dev.aponder.drugrun.territories.config.SettingsLoader;
+import dev.aponder.drugrun.territories.core.CoreFactionBridge;
 import dev.aponder.drugrun.territories.druglab.DrugLabIntegration;
 import dev.aponder.drugrun.territories.economy.EconomyGateway;
 import dev.aponder.drugrun.territories.economy.IncomeService;
@@ -206,6 +207,7 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         getServer().getServicesManager().register(LootKeyFactionPolicy.class, policy, this, ServicePriority.Normal);
         getServer().getServicesManager().register(DrugRunTerritoriesApi.class, new ApiImpl(territories, progression, factions, policy),
                 this, ServicePriority.Normal);
+        boolean coreBridge = coreActive && CoreFactionBridge.register(this, core, factions, getLogger());
 
         // 7. Commands, placeholders, display.
         TerritoryEditor editor = new TerritoryEditor(files, territories);
@@ -222,7 +224,8 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         getLogger().info("Enabled with " + territories.registry().enabled().size() + " active territories"
                 + " | DrugLab " + (drugLabActive ? (DrugLabIntegration.hasExtendedApi() ? "on (with bonus hooks)" : "on (1.0.0 API)") : "off") + " | Vault " + (economy.available() ? "on" : "off")
                 + " | WorldGuard " + (worldGuardActive ? "on" : "off") + " | PlaceholderAPI " + (placeholdersActive ? "on" : "off")
-                + " | DrugRunCore " + (coreActive ? "present (integration pending its release)" : "not installed; using built-in storage"));
+                + " | DrugRunCore " + (coreActive ? (coreBridge ? "present (Loot Key faction provider registered)" : "present (faction provider not registered)")
+                        : "not installed; using built-in storage"));
     }
 
     private void scheduleTasks(Settings cfg) {

@@ -6,6 +6,12 @@ All notable changes to DrugRunTerritories. Versions follow [Semantic Versioning]
 
 First development build.
 
+### Added (2026-11-28)
+- When DrugRunCore is enabled, DrugRunTerritories registers DrugRunCore's `FactionProvider` service. Loot Keys can then
+  skip same-faction and allied kills. DrugRunCore is not a compile-time dependency: its interface is loaded from its own
+  class loader and implemented with a proxy. Lookup failures answer `UNKNOWN`, which DrugRunCore treats as deny. The
+  startup line says whether the provider was registered.
+
 ### Fixed (QA pass, 2026-11-27)
 - The last income period of an ownership was usually lost: ownership expired (or changed hands) up to 30 seconds before the
   income check saw that period. Periods that finished before an ownership ended are now settled when it ends.
