@@ -167,6 +167,10 @@ fund:
   status: "<prefix><gold>Season Fund:</gold> <white><amount></white> <gray>/</gray> <white><goal></white> <gray>(<percent>%). Filled</gray> <white><completions></white> <gray>time(s). When it fills, the whole server gets a boost.</gray> <gray>Chip in:</gray> <yellow>/fund give</yellow> <gray>+ an amount</gray>"
   completed: "<prefix><gold><bold>The Season Fund reached <goal>!</bold></gold> <gray>Server-wide boost incoming.</gray>"
 
+flight:
+  left-claim: "<prefix><yellow>You left your faction's land, so your flight stopped.</yellow> <gray>No fall damage this time.</gray>"
+  not-here: "<prefix><red>You can only fly in your own faction's land.</red>"
+
 bounty:
   usage: "<prefix><gray>Usage:</gray> <yellow>/bounty set <player> <amount></yellow> <gray>|</gray> <yellow>/bounty check <player></yellow> <gray>|</gray> <yellow>/bounty list</yellow>"
   players-only: "<prefix><red>Only players can place bounties.</red>"

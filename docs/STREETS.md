@@ -14,3 +14,15 @@ Configured in `streets.yml` (created with defaults on first start, reloaded with
 - The first join of each server day runs that streak day's `daily.rewards` commands (`%player%`).
 - Joining on consecutive days raises the streak; missing a day restarts at day 1. After the last day the rewards wrap.
 - No randomness, so it is not a gambling mechanic.
+
+## Claim-only flight
+
+With `claim-flight.enabled: true` in `streets.yml`, survival players can only fly in land owned by their own faction.
+It works with any flight plugin. DrugRun uses TempFly fly time, because TempFly's own FactionsUUID hook doesn't
+support FactionsUUID 4.7.2.
+
+- Leaving your land switches flight off. You take no fall damage from that drop.
+- Turning flight on outside your land is refused.
+- `allow-allies: true` also allows allied factions' land.
+- `worlds` limits the lock to some worlds (empty means every world).
+- Creative and spectator players, and anyone with `drugrun.fly.bypass` (staff), are never affected.

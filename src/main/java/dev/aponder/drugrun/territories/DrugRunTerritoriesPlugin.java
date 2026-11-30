@@ -87,6 +87,7 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
     private Messages messages;
     private volatile dev.aponder.drugrun.territories.streets.StreetsSettings streets;
     private volatile dev.aponder.drugrun.territories.families.FamilySettings familySettings;
+    private volatile dev.aponder.drugrun.territories.streets.ClaimFlightLock.Settings flightSettings;
     private dev.aponder.drugrun.territories.families.FamilyService families;
     private volatile dev.aponder.drugrun.territories.stalls.StallSettings stallSettings;
     private dev.aponder.drugrun.territories.stalls.StallService stalls;
@@ -225,6 +226,8 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         }
         dev.aponder.drugrun.territories.streets.DailyStreakService dailyStreaks = new dev.aponder.drugrun.territories.streets.DailyStreakService(dataStore, () -> streets, messages, mainThread, getLogger());
         pm.registerEvents(dailyStreaks, this);
+        flightSettings = flightSettings(loadYaml("streets.yml", true));
+        pm.registerEvents(new dev.aponder.drugrun.territories.streets.ClaimFlightLock(factions, () -> flightSettings, () -> messages), this);
         familySettings = dev.aponder.drugrun.territories.families.FamilySettings.from(loadYaml("families.yml", true));
         families = new dev.aponder.drugrun.territories.families.FamilyService(dataStore, () -> familySettings, factions, policy,
                 messages, mainThread, getLogger());
@@ -374,6 +377,7 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         territories.replaceDefinitions(new TerritoryRegistry(defs));
         progression.reconfigure(next.progression(), next.capture().maximumPerFaction());
         streets = dev.aponder.drugrun.territories.streets.StreetsSettings.from(loadYaml("streets.yml", true));
+        flightSettings = flightSettings(loadYaml("streets.yml", true));
         familySettings = dev.aponder.drugrun.territories.families.FamilySettings.from(loadYaml("families.yml", true));
         stallSettings = dev.aponder.drugrun.territories.stalls.StallSettings.from(loadYaml("stalls.yml", true));
         fundSettings = dev.aponder.drugrun.territories.fund.SeasonFund.Settings.from(loadYaml("fund.yml", true));
@@ -421,6 +425,12 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
             }
         }
         return result.definitions();
+    }
+
+    private static dev.aponder.drugrun.territories.streets.ClaimFlightLock.Settings flightSettings(YamlConfiguration y) {
+        return new dev.aponder.drugrun.territories.streets.ClaimFlightLock.Settings(
+                y.getBoolean("claim-flight.enabled", false), y.getBoolean("claim-flight.allow-allies", false),
+                java.util.Set.copyOf(y.getStringList("claim-flight.worlds")));
     }
 
     private YamlConfiguration loadYaml(String name, boolean merge) {

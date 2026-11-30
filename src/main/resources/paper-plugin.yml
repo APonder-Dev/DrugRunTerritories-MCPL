@@ -38,6 +38,9 @@ dependencies:
       join-classpath: true
 
 permissions:
+  drugrun.fly.bypass:
+    description: Fly anywhere (claim-only flight does not apply)
+    default: op
   drugrun.fund.admin:
     description: Add money to the Season Fund without paying (/fund add, used by menus)
     default: op

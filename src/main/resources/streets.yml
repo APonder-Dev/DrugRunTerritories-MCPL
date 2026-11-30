@@ -15,3 +15,8 @@ daily:
     day5: ["eco give %player% 5000", "cr give to %player% vote 2"]
     day6: ["eco give %player% 6000"]
     day7: ["eco give %player% 10000", "cr give to %player% rare 1"]
+claim-flight:
+  # Survival players may only fly in their own faction's land (any flight plugin, e.g. TempFly).
+  enabled: false
+  allow-allies: false
+  worlds: []                # empty = every world
