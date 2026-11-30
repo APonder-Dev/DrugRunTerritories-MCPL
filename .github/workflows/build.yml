@@ -22,17 +22,17 @@ jobs:
           path: FadedTerritories
 
       # FadedLab is not published to a Maven repository, so CI builds and installs it first.
-      # FadedLab is private: the FADEDLAB_TOKEN secret (or the older DRUGLAB_TOKEN) must be a token that can read it.
+      # FadedLab is private: the FADEDLAB_TOKEN secret must be a token that can read it.
       # Set the FADEDLAB_REPOSITORY variable (owner/name) if it differs from the default.
       - name: Check out FadedLab
         uses: actions/checkout@v7
         with:
-          repository: ${{ vars.FADEDLAB_REPOSITORY || vars.DRUGLAB_REPOSITORY || 'APonder-Dev/FadedLab-MCPL' }}
+          repository: ${{ vars.FADEDLAB_REPOSITORY || 'APonder-Dev/FadedLab-MCPL' }}
           # Branch or tag of FadedLab to build against. It must contain the integration hooks
           # (ModifierProvider, PlantDestroyEvent, ...). Set the FADEDLAB_REF variable to override.
-          ref: ${{ vars.FADEDLAB_REF || vars.DRUGLAB_REF || '' }}
+          ref: ${{ vars.FADEDLAB_REF || '' }}
           path: FadedLab
-          token: ${{ secrets.FADEDLAB_TOKEN || secrets.DRUGLAB_TOKEN || github.token }}
+          token: ${{ secrets.FADEDLAB_TOKEN || github.token }}
 
       # Installs Java 25 (needed for Paper 26.3) and caches downloaded Maven dependencies between runs.
       - name: Set up JDK 25
