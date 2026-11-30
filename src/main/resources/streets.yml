@@ -26,3 +26,32 @@ founders:
   enabled: false
   window-days: 14
   grant: []
+
+# Street Rep (/rep): personal reputation from playing the street game. It fades a little each week.
+# A tier's commands run once, the first time a player reaches it. sell-bonus raises dealer prices
+# (never above the dealer's own buy price).
+reputation:
+  enabled: true
+  weekly-decay: 0.05
+  gains:
+    per-1000-sold: 1          # per $1,000 of dealer sales
+    per-station-job: 0.25
+    capture: 15               # every online member of the capturing faction
+    defense: 8
+    vault-raid: 25
+    kill: 2
+    same-victim-seconds: 600  # killing the same player again within this time gives nothing
+    kill-worlds: [gta, wild]
+  losses:
+    seized: 10                # police seizure
+    death: 1
+  tiers:
+    known:     { name: "<white>Known</white>",                rep: 100,  sell-bonus: 0.02, commands: ["eco give %player% 5000"] }
+    respected: { name: "<green>Respected</green>",            rep: 400,  sell-bonus: 0.04, commands: ["eco give %player% 15000", "lp user %player% permission set deluxetags.tag.Respected true"] }
+    feared:    { name: "<red>Feared</red>",                   rep: 1000, sell-bonus: 0.07, broadcast: true, commands: ["eco give %player% 40000", "lp user %player% permission set deluxetags.tag.Feared true", "cr give to %player% rare 1"] }
+    legend:    { name: "<gold><bold>Street Legend</bold></gold>", rep: 2500, sell-bonus: 0.10, broadcast: true, commands: ["eco give %player% 100000", "lp user %player% permission set deluxetags.tag.StreetLegend true", "cr give to %player% legendary 1"] }
+
+# Raid alerts: online faction members are told when an explosion breaks blocks in their claim.
+raid-alerts:
+  enabled: true
+  cooldown-seconds: 60

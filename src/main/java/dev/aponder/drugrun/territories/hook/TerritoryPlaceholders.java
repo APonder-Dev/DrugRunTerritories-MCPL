@@ -100,6 +100,13 @@ public final class TerritoryPlaceholders extends PlaceholderExpansion {
         if (b != null) balance = b;
     }
 
+    private static volatile dev.aponder.drugrun.territories.streets.StreetRep rep;
+
+    /** Hooks Street Rep into the placeholders. */
+    public static void hookRep(dev.aponder.drugrun.territories.streets.StreetRep r) {
+        rep = r;
+    }
+
     /** Hooks the Season Fund into the placeholders. */
     public static void hookFund(dev.aponder.drugrun.territories.fund.SeasonFund f) {
         fund = f;
@@ -108,6 +115,28 @@ public final class TerritoryPlaceholders extends PlaceholderExpansion {
     @Override
     public String onRequest(OfflinePlayer player, String params) {
         String p = params.toLowerCase(Locale.ROOT);
+        if (p.startsWith("streetrep")) {
+            var r = rep;
+            if (r == null || player == null) return p.equals("streetrep_tier") ? "" : "0";
+            java.util.UUID id = player.getUniqueId();
+            return switch (p) {
+                case "streetrep" -> String.format(Locale.ROOT, "%,.0f", r.rep(id));
+                case "streetrep_raw" -> String.format(Locale.ROOT, "%.0f", r.rep(id));
+                case "streetrep_tier" -> {
+                    var t = r.tier(id);
+                    yield t == null ? "Unknown" : Messages.plain(t.name());
+                }
+                case "streetrep_next" -> {
+                    var n = r.next(id);
+                    yield n == null ? "0" : String.format(Locale.ROOT, "%,.0f", Math.max(0, n.rep() - r.rep(id)));
+                }
+                case "streetrep_bonus" -> {
+                    var t = r.tier(id);
+                    yield String.valueOf(t == null ? 0 : Math.round(t.sellBonus() * 100));
+                }
+                default -> null;
+            };
+        }
         if (p.equals("stashes_found")) {
             return stashes == null || player == null ? "0" : String.valueOf(stashes.foundBy(player.getUniqueId()));
         }

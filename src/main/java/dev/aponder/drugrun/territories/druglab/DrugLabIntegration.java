@@ -45,6 +45,12 @@ public final class DrugLabIntegration {
         DrugLabHookListener.families = families;
     }
 
+    /** Lets dealer sales, station jobs and seizures change Street Rep, and rep raise dealer prices. */
+    public static void setStreetRep(Plugin owner, dev.aponder.drugrun.territories.streets.StreetRep rep) {
+        DrugLabHookListener.rep = rep;
+        Bukkit.getPluginManager().registerEvents(new StreetRepSaleBonus(() -> DrugLabHookListener.rep), owner);
+    }
+
     public static boolean hasExtendedApi() {
         ClassLoader loader = DrugLabIntegration.class.getClassLoader();
         for (String name : new String[] {"dev.aponder.druglab.api.modifier.ModifierProvider",

@@ -46,3 +46,26 @@ support FactionsUUID 4.7.2.
 - Everyone who joins during the window gets the `grant` console commands once. Players with `drugrun.founder` are skipped.
 - `/founders status` shows the window; `/founders stop` closes it.
 - The start time is stored, so restarts keep the window.
+
+## Street Rep (streets.yml reputation, /rep)
+
+A personal reputation for the street game, separate from faction reputation.
+
+- **Gains:** dealer sales (per $1,000), collected station jobs, territory captures, defences and vault raids (every
+  online member of the faction), and PvP kills in `kill-worlds`. Killing the same player again within
+  `same-victim-seconds` earns nothing.
+- **Losses:** police seizures and deaths.
+- **Decay:** rep fades by `weekly-decay` each week (weeks start on Monday). Offline weeks are applied when the player
+  next joins.
+- **Tiers:** each tier's `commands` run once, the first time a player reaches it (stored as `best_tier`, so dropping
+  and climbing back doesn't pay twice). `sell-bonus` raises dealer prices, never above the dealer's own buy price.
+  Tiers with `broadcast: true` announce the player.
+- **Placeholders:** `%drugrun_streetrep%`, `_raw` (for leaderboards), `_tier`, `_next` (rep to the next
+  tier), `_bonus` (sell bonus %).
+- Only online players gain or lose rep. Data is in the `street_rep` table (migration 7).
+
+## Raid alerts (streets.yml raid-alerts)
+
+When an explosion actually breaks blocks in a faction claim (after every protection plugin has had its say), the
+faction's online members get a chat alert with the location and a bell sound. Alerts are limited to one per
+faction every `cooldown-seconds`.

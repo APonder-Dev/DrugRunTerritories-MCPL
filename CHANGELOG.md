@@ -5,6 +5,11 @@ All notable changes to DrugRunTerritories. Versions follow [Semantic Versioning]
 ## [0.1.0-SNAPSHOT] - 2026-11-24
 
 ### Added (Season 5)
+- Street Rep (`reputation` in streets.yml, `/rep`): personal reputation from sales, station jobs, captures, defences,
+  vault raids and kills, lost to seizures and deaths, fading weekly. Tiers pay one-time rewards and raise dealer
+  prices (capped at the dealer's buy price). Placeholders `%drugrun_streetrep%` (+ `_raw`, `_tier`, `_next`,
+  `_bonus`). Storage migration 7.
+- Raid alerts (`raid-alerts` in streets.yml): online members hear when an explosion breaks blocks in their claim.
 - Hidden stashes (`stashes.yml`, `/stashes`), season founders (`/founders`), Family Wars season end
   (`/family season end confirm`: rewards, hall of fame, monument) and net worth placeholders. Storage migration 6.
 - Claim-only flight (`claim-flight` in streets.yml): flight works only in your own faction's land. See docs/STREETS.md.

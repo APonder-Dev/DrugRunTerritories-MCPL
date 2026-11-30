@@ -27,6 +27,9 @@ final class DrugLabHookListener implements Listener {
     /** Family Wars scoring; set by the plugin when families are on. */
     static volatile dev.aponder.drugrun.territories.families.FamilyService families;
 
+    /** Street Rep; set by the plugin when it is on. */
+    static volatile dev.aponder.drugrun.territories.streets.StreetRep rep;
+
     private final FactionProvider factions;
     private final ProgressionService progression;
     private final Supplier<Settings> settings;
@@ -55,6 +58,9 @@ final class DrugLabHookListener implements Listener {
         if (families != null) {
             families.onSale(event.getPlayer().getUniqueId(), event.getPrice());
         }
+        if (rep != null) {
+            rep.onSale(event.getPlayer().getUniqueId(), event.getPrice());
+        }
         try {
             factions.factionOf(event.getPlayer().getUniqueId())
                     .ifPresent(f -> progression.recordSale(f.id(), event.getAmount(), event.getPrice()));
@@ -72,6 +78,9 @@ final class DrugLabHookListener implements Listener {
         }
         if (families != null) {
             families.onStationJob(collector.getUniqueId());
+        }
+        if (rep != null) {
+            rep.onStationJob(collector.getUniqueId());
         }
         try {
             factions.factionOf(collector.getUniqueId()).ifPresent(f -> progression.recordProcessing(f.id()));

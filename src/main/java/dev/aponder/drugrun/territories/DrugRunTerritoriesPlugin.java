@@ -95,6 +95,9 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
     private volatile dev.aponder.drugrun.territories.streets.StashHunt.Settings stashSettings;
     private volatile dev.aponder.drugrun.territories.streets.FoundersService.Settings founderSettings;
     private dev.aponder.drugrun.territories.streets.StashHunt stashHunt;
+    private dev.aponder.drugrun.territories.streets.StreetRep streetRep;
+    private volatile dev.aponder.drugrun.territories.streets.StreetRep.Settings repSettings;
+    private volatile dev.aponder.drugrun.territories.raid.RaidAlerts.Settings raidAlertSettings;
     private TerritoryService territories;
     private ProgressionService progression;
     private IncomeService income;
@@ -260,6 +263,18 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         pm.registerEvents(stashHunt, this);
         stashHunt.loadOnline();
         registerCommand("stashes", "Hidden stashes you have found", List.of("stash"), stashHunt);
+        raidAlertSettings = dev.aponder.drugrun.territories.raid.RaidAlerts.Settings.from(loadYaml("streets.yml", true));
+        pm.registerEvents(new dev.aponder.drugrun.territories.raid.RaidAlerts(factions, () -> raidAlertSettings, () -> messages), this);
+        repSettings = dev.aponder.drugrun.territories.streets.StreetRep.Settings.from(loadYaml("streets.yml", true));
+        streetRep = new dev.aponder.drugrun.territories.streets.StreetRep(dataStore, () -> repSettings, factions, messages, mainThread, getLogger());
+        pm.registerEvents(streetRep, this);
+        territories.addListener(streetRep);
+        streetRep.loadOnline();
+        registerCommand("rep", "Your Street Rep", List.of("streetrep", "reputation"), streetRep);
+        if (drugLabActive && DrugLabIntegration.hasExtendedApi()) {
+            DrugLabIntegration.setStreetRep(this, streetRep);
+        }
+        TerritoryPlaceholders.hookRep(streetRep);
         founderSettings = founderSettings(loadYaml("streets.yml", true));
         dev.aponder.drugrun.territories.streets.FoundersService founders = new dev.aponder.drugrun.territories.streets.FoundersService(
                 dataStore, () -> founderSettings, messages, mainThread, getLogger());
@@ -315,6 +330,9 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         if (stashHunt != null) {
             tasks.add(getServer().getScheduler().runTaskTimer(this, stashHunt::tick, 40L, 20L));
         }
+        if (streetRep != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, streetRep::flush, 20L * 60, 20L * 60));
+        }
         if (families != null) {
             tasks.add(getServer().getScheduler().runTaskTimer(this, families::refreshNetWorth, 20L * 30, 20L * 300));
         }
@@ -326,6 +344,9 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         tasks.clear();
         if (families != null) {
             families.flush();
+        }
+        if (streetRep != null) {
+            streetRep.flush();
         }
         getServer().getServicesManager().unregisterAll(this);
         if (display != null) {
@@ -405,6 +426,8 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         fundSettings = dev.aponder.drugrun.territories.fund.SeasonFund.Settings.from(loadYaml("fund.yml", true));
         stashSettings = dev.aponder.drugrun.territories.streets.StashHunt.Settings.from(loadYaml("stashes.yml", true));
         founderSettings = founderSettings(loadYaml("streets.yml", true));
+        repSettings = dev.aponder.drugrun.territories.streets.StreetRep.Settings.from(loadYaml("streets.yml", true));
+        raidAlertSettings = dev.aponder.drugrun.territories.raid.RaidAlerts.Settings.from(loadYaml("streets.yml", true));
         economy = hookEconomy(next);
         income.reconfigure(next.income(), economy);
         display.clear();

@@ -111,6 +111,7 @@ capture:
     ineligible: "<prefix><gray><faction> can no longer capture</gray> <territory><gray>.</gray>"
 
 raid:
+  alert: "<prefix><red><bold>RAID!</bold></red> <gray>Your claim is being blown up near</gray> <white><x>, <z></white> <gray>in <world>.</gray>"
   faction-raidable: "<prefix><red><defender> is now raidable!</red> <gray>(broken by <attacker>)</gray>"
 
 family:
@@ -235,3 +236,13 @@ bossbar:
 actionbar:
   capturing: "<yellow>Capturing <territory>: <percent>%</yellow>"
   contested: "<red>Contested! Clear the zone to continue.</red>"
+
+rep:
+  disabled: "<prefix><gray>Street Rep is turned off.</gray>"
+  usage: "<prefix><gray>Usage:</gray> <yellow>/rep [player]</yellow>"
+  not-online: "<prefix><red><player> isn't online.</red>"
+  status: "<prefix><white><player></white><gray>'s Street Rep:</gray> <gold><rep></gold> <gray>(<tier><gray>, dealers pay</gray> <green>+<bonus>%</green><gray>)</gray>"
+  next: "<prefix><gray>Next tier:</gray> <tier> <gray>in</gray> <yellow><needed></yellow> <gray>rep.</gray>"
+  how: "<prefix><gray>Earn rep by selling, running stations, taking and holding turf, raiding vaults and winning fights. Police seizures and deaths cost rep, and it fades <decay>% each week.</gray>"
+  tier-up: "<prefix><gold><bold>Street Rep up!</bold></gold> <gray>You are now</gray> <tier><gray>. Dealers pay you</gray> <green>+<bonus>%</green><gray>.</gray>"
+  tier-broadcast: "<prefix><white><player></white> <gray>is now</gray> <tier> <gray>on the streets.</gray>"
