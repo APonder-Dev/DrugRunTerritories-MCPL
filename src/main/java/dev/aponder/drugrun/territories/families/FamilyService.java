@@ -86,6 +86,32 @@ public final class FamilyService implements Listener, BasicCommand, CaptureListe
     private final Map<String, Long> lastKill = new ConcurrentHashMap<>();
     private volatile long week = weekOf(LocalDate.now());
     private volatile boolean loaded;
+    private volatile java.util.function.ToDoubleFunction<UUID> balances = id -> 0;
+    private volatile Map<String, Double> netWorth = Map.of();
+
+    /** Where member balances come from (for family net worth). */
+    public void setBalances(java.util.function.ToDoubleFunction<UUID> lookup) {
+        this.balances = lookup;
+    }
+
+    /** Recomputes each family's net worth: the sum of its members' balances. Call every few minutes. */
+    public void refreshNetWorth() {
+        Map<String, Double> out = new HashMap<>();
+        for (Map.Entry<UUID, Member> e : members.entrySet()) {
+            out.merge(e.getValue().family, balances.applyAsDouble(e.getKey()), Double::sum);
+        }
+        netWorth = out;
+    }
+
+    /** Families by net worth, highest first. */
+    public List<Map.Entry<String, Double>> netWorthRanking() {
+        return ranking(netWorth);
+    }
+
+    /** Families by season points, highest first. */
+    public List<Map.Entry<String, Double>> seasonRanking() {
+        return ranking(seasonPoints);
+    }
 
     public FamilyService(DataStore store, Supplier<FamilySettings> settings, FactionProvider factions, LootKeyFactionPolicy policy,
                          Messages messages, Executor mainThread, Logger logger) {
@@ -278,7 +304,12 @@ public final class FamilyService implements Listener, BasicCommand, CaptureListe
         Member mem = members.get(p.getUniqueId());
         if (mem == null || mem.pending == null) return;
         FamilySettings s = settings.get();
-        List<String> cmds = "winner".equals(mem.pending) ? s.weeklyRewards() : s.runnerUpRewards();
+        List<String> cmds = switch (mem.pending) {
+            case "winner" -> s.weeklyRewards();
+            case "season_winner" -> s.season().winnerRewards();
+            case "season_runner" -> s.season().runnerUpRewards();
+            default -> s.runnerUpRewards();
+        };
         String kind = mem.pending;
         mem.pending = null;
         dirty.add(p.getUniqueId());
@@ -290,7 +321,12 @@ public final class FamilyService implements Listener, BasicCommand, CaptureListe
                 logger.log(Level.WARNING, "Family reward command failed: " + cmd, e);
             }
         }
-        messages.send(p, "winner".equals(kind) ? "family.reward-winner" : "family.reward-runner");
+        messages.send(p, switch (kind) {
+            case "winner" -> "family.reward-winner";
+            case "season_winner" -> "family.season-reward-winner";
+            case "season_runner" -> "family.season-reward-runner";
+            default -> "family.reward-runner";
+        });
     }
 
     // ------------------------------------------------------------------ scoring
@@ -414,6 +450,121 @@ public final class FamilyService implements Listener, BasicCommand, CaptureListe
         return String.format(Locale.ROOT, "%,.0f", v);
     }
 
+    // ------------------------------------------------------------------ season end
+
+    /**
+     * Ends the season: final standings by season points, season rewards for the winning and runner-up families'
+     * members with at least the minimum contribution (paid now, or on their next join), a hall-of-fame entry, the
+     * winners' monument hologram and the configured season commands. Then every family's points start over.
+     */
+    void endSeason(CommandSender by) {
+        settle(weekOf(LocalDate.now()) == week ? week + 1 : weekOf(LocalDate.now()));
+        FamilySettings.Season se = settings.get().season();
+        List<Map.Entry<String, Double>> ranking = seasonRanking();
+        if (ranking.isEmpty() || ranking.get(0).getValue() <= 0) {
+            messages.send(by, "family.season-empty");
+            return;
+        }
+        String winner = ranking.get(0).getKey();
+        String runner = ranking.size() > 1 && ranking.get(1).getValue() > 0 ? ranking.get(1).getKey() : null;
+        UUID mvp = null;
+        double best = -1;
+        for (Map.Entry<UUID, Member> e : members.entrySet()) {
+            Member m = e.getValue();
+            if (m.family.equals(winner) && m.season > best) {
+                best = m.season;
+                mvp = e.getKey();
+            }
+            if (m.season < se.minContribution()) continue;
+            if (m.family.equals(winner)) m.pending = "season_winner";
+            else if (m.family.equals(runner)) m.pending = "season_runner";
+            else continue;
+            dirty.add(e.getKey());
+        }
+        String mvpName = mvp == null ? "-" : java.util.Objects.requireNonNullElse(Bukkit.getOfflinePlayer(mvp).getName(), "-");
+        String winnerName = Messages.plain(name(winner));
+        String points = fmt(ranking.get(0).getValue());
+        writeHallOfFame(se, ranking, mvpName);
+        writeMonument(se, ranking, mvpName);
+        Bukkit.getServer().sendMessage(messages.get("family.season-won", Messages.mini("family", name(winner)),
+                Messages.text("points", points), Messages.text("mvp", mvpName), Messages.text("season", se.name())));
+        for (String raw : se.commands()) {
+            String cmd = raw.replace("%family%", winnerName).replace("%points%", points).replace("%mvp%", mvpName)
+                    .replace("%season%", se.name());
+            try {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd.startsWith("/") ? cmd.substring(1) : cmd);
+            } catch (RuntimeException e) {
+                logger.log(Level.WARNING, "Season command failed: " + cmd, e);
+            }
+        }
+        // a fresh season: points start over, memberships stay
+        for (Member m : members.values()) {
+            m.season = 0;
+            m.week = 0;
+        }
+        dirty.addAll(members.keySet());
+        seasonPoints.clear();
+        weekPoints.clear();
+        String p = store.table("family_points");
+        store.transaction(c -> {
+            try (PreparedStatement del = c.prepareStatement("DELETE FROM " + p)) {
+                del.executeUpdate();
+            }
+            return null;
+        }).exceptionally(t -> {
+            logger.log(Level.WARNING, "Could not clear family points for the new season", t);
+            return null;
+        });
+        flush();
+        for (Player pl : Bukkit.getOnlinePlayers()) payPending(pl);
+        messages.send(by, "family.season-ended", Messages.text("season", se.name()));
+    }
+
+    private java.io.File dataFolder() {
+        return Bukkit.getPluginManager().getPlugin("DrugRunTerritories").getDataFolder();
+    }
+
+    private void writeHallOfFame(FamilySettings.Season se, List<Map.Entry<String, Double>> ranking, String mvp) {
+        java.io.File f = new java.io.File(dataFolder(), "hall-of-fame.yml");
+        org.bukkit.configuration.file.YamlConfiguration y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f);
+        String key = "seasons." + se.name().replaceAll("[^A-Za-z0-9_-]", "_") + "_" + LocalDate.now();
+        y.set(key + ".ended", LocalDate.now().toString());
+        y.set(key + ".mvp", mvp);
+        for (int i = 0; i < ranking.size(); i++) {
+            y.set(key + ".standings." + (i + 1) + ".family", Messages.plain(name(ranking.get(i).getKey())));
+            y.set(key + ".standings." + (i + 1) + ".points", Math.round(ranking.get(i).getValue()));
+        }
+        try {
+            y.save(f);
+        } catch (java.io.IOException e) {
+            logger.log(Level.WARNING, "Could not write hall-of-fame.yml", e);
+        }
+    }
+
+    /** The winners' monument: a DecentHolograms hologram file, then {@code dh reload}. */
+    private void writeMonument(FamilySettings.Season se, List<Map.Entry<String, Double>> ranking, String mvp) {
+        if (se.monumentWorld() == null || se.monumentWorld().isBlank()) return;
+        java.io.File dir = new java.io.File(dataFolder().getParentFile(), "DecentHolograms/holograms");
+        if (!dir.isDirectory()) return;
+        StringBuilder b = new StringBuilder();
+        b.append(String.format(Locale.ROOT, "location: %s:%.2f:%.2f:%.2f%n", se.monumentWorld(), se.monumentX(), se.monumentY(), se.monumentZ()));
+        b.append("enabled: true\ndisplay-range: 48\nupdate-range: 48\nupdate-interval: 20\nfacing: 0.0\ndown-origin: false\npages:\n- lines:\n");
+        java.util.function.Consumer<String> line = s -> b.append("  - content: '").append(s.replace("'", "''")).append("'\n    height: 0.3\n");
+        line.accept("&6&l" + se.name().toUpperCase(Locale.ROOT) + " CHAMPIONS");
+        line.accept("&f" + Messages.plain(name(ranking.get(0).getKey())) + " &7- &e" + fmt(ranking.get(0).getValue()) + " &7pts");
+        line.accept("&7Season MVP: &f" + mvp);
+        for (int i = 1; i < Math.min(4, ranking.size()); i++) {
+            line.accept("&7" + (i + 1) + ". " + Messages.plain(name(ranking.get(i).getKey())) + " &8- &7" + fmt(ranking.get(i).getValue()));
+        }
+        b.append("  actions: {}\n");
+        try {
+            java.nio.file.Files.writeString(new java.io.File(dir, "family_monument.yml").toPath(), b.toString());
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "dh reload");
+        } catch (java.io.IOException | RuntimeException e) {
+            logger.log(Level.WARNING, "Could not build the season monument", e);
+        }
+    }
+
     // ------------------------------------------------------------------ command
 
     @Override
@@ -428,6 +579,17 @@ public final class FamilyService implements Listener, BasicCommand, CaptureListe
         switch (sub) {
             case "join" -> join(sender, args);
             case "top", "standings", "list" -> standings(sender);
+            case "season" -> {
+                if (!sender.hasPermission("drugrun.family.admin")) {
+                    messages.send(sender, "family.no-permission");
+                    return;
+                }
+                if (args.length < 3 || !args[1].equalsIgnoreCase("end") || !args[2].equalsIgnoreCase("confirm")) {
+                    messages.send(sender, "family.season-usage");
+                    return;
+                }
+                endSeason(sender);
+            }
             case "settle" -> {
                 if (!sender.hasPermission("drugrun.family.admin")) {
                     messages.send(sender, "family.no-permission");

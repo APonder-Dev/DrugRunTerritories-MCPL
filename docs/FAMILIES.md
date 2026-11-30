@@ -26,3 +26,17 @@ Placeholders (`%drugrun_...%`):
 - Streets: `bounty`, `bounty_raw`, `bountytop_<n>_name`, `bountytop_<n>_amount`, `streak`.
 
 Storage: migration 4 (`family_members`, `family_points`, `family_meta`).
+
+## Season end
+
+`/family season end confirm` (`drugrun.family.admin`):
+
+- Settles the current week.
+- Ranks the families by season points.
+- Queues `season.winner-rewards` and `season.runner-up-rewards` for members with at least `season.min-contribution` season points (paid now, or on their next join).
+- Records the standings and the winning family's MVP in `hall-of-fame.yml`.
+- Writes the champions' monument hologram (`season.monument`, a DecentHolograms file named `family_monument`).
+- Runs `season.commands` (`%family%`, `%points%`, `%mvp%`, `%season%`).
+- Resets every family's points. Memberships stay.
+
+**Net worth:** `%drugrun_networth%` is a player's balance. `%drugrun_familywealth_<n>_<name|value>%` ranks families by their members' total balance, refreshed every 5 minutes.

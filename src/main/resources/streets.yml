@@ -20,3 +20,9 @@ claim-flight:
   enabled: false
   allow-allies: false
   worlds: []                # empty = every world
+founders:
+  # /founders start opens the window (do it at launch). Everyone who joins in the next window-days days gets these
+  # console commands once; players with drugrun.founder are skipped.
+  enabled: false
+  window-days: 14
+  grant: []

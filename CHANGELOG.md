@@ -5,6 +5,8 @@ All notable changes to DrugRunTerritories. Versions follow [Semantic Versioning]
 ## [0.1.0-SNAPSHOT] - 2026-11-24
 
 ### Added (Season 5)
+- Hidden stashes (`stashes.yml`, `/stashes`), season founders (`/founders`), Family Wars season end
+  (`/family season end confirm`: rewards, hall of fame, monument) and net worth placeholders. Storage migration 6.
 - Claim-only flight (`claim-flight` in streets.yml): flight works only in your own faction's land. See docs/STREETS.md.
 - Season Fund (`fund.yml`, `/fund`): a community money goal that runs commands when it fills. See docs/FUND.md.
 - Family Wars (`families.yml`, `/family`): four story families score points from sales, station jobs, captures,

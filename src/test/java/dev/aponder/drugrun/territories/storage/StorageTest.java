@@ -52,8 +52,8 @@ class StorageTest {
     @Test
     @DisplayName("61: migrations are idempotent and record the schema version")
     void migrations() {
-        assertEquals(5, db.transaction(c -> Migrations.migrate(c, db, Fixtures.LOG)).join());
-        assertEquals(5, db.transaction(c -> Migrations.migrate(c, db, Fixtures.LOG)).join());
+        assertEquals(6, db.transaction(c -> Migrations.migrate(c, db, Fixtures.LOG)).join());
+        assertEquals(6, db.transaction(c -> Migrations.migrate(c, db, Fixtures.LOG)).join());
         assertTrue(db.healthy());
     }
 
@@ -179,7 +179,7 @@ class StorageTest {
                 }
                 return null;
             }).join();
-            assertEquals(5, old.transaction(c -> Migrations.migrate(c, old, Fixtures.LOG)).join());
+            assertEquals(6, old.transaction(c -> Migrations.migrate(c, old, Fixtures.LOG)).join());
             FactionProgress p = new ProgressionRepository(old).loadAll().join().get("7");
             assertEquals(1234, p.xp());
             assertEquals(0, p.itemsSold());

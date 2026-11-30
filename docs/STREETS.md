@@ -26,3 +26,23 @@ support FactionsUUID 4.7.2.
 - `allow-allies: true` also allows allied factions' land.
 - `worlds` limits the lock to some worlds (empty means every world).
 - Creative and spectator players, and anyone with `drugrun.fly.bypass` (staff), are never affected.
+
+## Hidden stashes (stashes.yml, /stashes)
+
+`stashes.yml` lists fixed points (`id: {area, world, x, y, z}`).
+
+- **Finding:** walking within `radius` of a stash finds it, once per player. Players within `hint-radius` who haven't found it see a faint sparkle.
+- **Rewards:**
+  - Every find runs `rewards.per-find`.
+  - Every `milestone-every` finds runs `rewards.milestone`.
+  - Finding all of them runs `rewards.complete`.
+- **Command:** `/stashes` shows progress per area.
+- **Placeholders:** `%drugrun_stashes_found%` and `%drugrun_stashes_total%`.
+- **Storage:** migration 6 (`stash_finds`).
+
+## Season founders (streets.yml founders, /founders)
+
+- `/founders start` (`drugrun.founders.admin`) opens a `window-days` window. Run it at launch.
+- Everyone who joins during the window gets the `grant` console commands once. Players with `drugrun.founder` are skipped.
+- `/founders status` shows the window; `/founders stop` closes it.
+- The start time is stored, so restarts keep the window.

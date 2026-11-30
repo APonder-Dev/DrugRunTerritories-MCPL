@@ -91,6 +91,14 @@ public final class TerritoryPlaceholders extends PlaceholderExpansion {
     }
 
     private static volatile dev.aponder.drugrun.territories.fund.SeasonFund fund;
+    private static volatile dev.aponder.drugrun.territories.streets.StashHunt stashes;
+    private static volatile java.util.function.ToDoubleFunction<java.util.UUID> balance = id -> 0;
+
+    /** Hooks the stash hunt and balances (net worth) into the placeholders. */
+    public static void hookExtras(dev.aponder.drugrun.territories.streets.StashHunt s, java.util.function.ToDoubleFunction<java.util.UUID> b) {
+        stashes = s;
+        if (b != null) balance = b;
+    }
 
     /** Hooks the Season Fund into the placeholders. */
     public static void hookFund(dev.aponder.drugrun.territories.fund.SeasonFund f) {
@@ -100,6 +108,32 @@ public final class TerritoryPlaceholders extends PlaceholderExpansion {
     @Override
     public String onRequest(OfflinePlayer player, String params) {
         String p = params.toLowerCase(Locale.ROOT);
+        if (p.equals("stashes_found")) {
+            return stashes == null || player == null ? "0" : String.valueOf(stashes.foundBy(player.getUniqueId()));
+        }
+        if (p.equals("stashes_total")) {
+            return stashes == null ? "0" : String.valueOf(stashes.total());
+        }
+        if (p.equals("networth")) {
+            return player == null ? "0" : money.apply(balance.applyAsDouble(player.getUniqueId()));
+        }
+        if (p.equals("networth_raw")) {
+            return player == null ? "0" : String.format(Locale.ROOT, "%.0f", balance.applyAsDouble(player.getUniqueId()));
+        }
+        if (p.startsWith("familywealth_")) {
+            String[] parts = p.split("_");
+            var f = families;
+            if (parts.length != 3 || f == null) return null;
+            int n;
+            try {
+                n = Integer.parseInt(parts[1]);
+            } catch (NumberFormatException e) {
+                return null;
+            }
+            var r = f.netWorthRanking();
+            if (n < 1 || n > r.size()) return parts[2].equals("name") ? "-" : "0";
+            return parts[2].equals("name") ? Messages.plain(f.name(r.get(n - 1).getKey())) : money.apply(r.get(n - 1).getValue());
+        }
         if (p.startsWith("fund")) {
             var f = fund;
             if (f == null) return "0";

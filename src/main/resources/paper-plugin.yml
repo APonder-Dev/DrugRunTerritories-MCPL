@@ -38,6 +38,12 @@ dependencies:
       join-classpath: true
 
 permissions:
+  drugrun.founders.admin:
+    description: Open or close the season founders window
+    default: op
+  drugrun.founder:
+    description: Marks a season founder (granted by the founder group)
+    default: false
   drugrun.fly.bypass:
     description: Fly anywhere (claim-only flight does not apply)
     default: op

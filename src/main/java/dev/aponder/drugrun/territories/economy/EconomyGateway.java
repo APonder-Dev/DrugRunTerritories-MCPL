@@ -19,6 +19,11 @@ public interface EconomyGateway {
     boolean deposit(UUID player, double amount);
 
     /** @return whether the player can pay {@code amount} (false when unsupported) */
+    /** @return the player's balance (0 when unsupported) */
+    default double balance(UUID player) {
+        return 0;
+    }
+
     default boolean has(UUID player, double amount) {
         return false;
     }

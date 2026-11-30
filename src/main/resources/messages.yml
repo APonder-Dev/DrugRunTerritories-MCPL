@@ -130,6 +130,12 @@ family:
   week-won: "<prefix><gold><bold>FAMILY WARS:</bold></gold> <family> <gray>won the week with</gray> <white><points></white> <gray>points!</gray>"
   reward-winner: "<prefix><gold>Your family won the week! Here's your share.</gold>"
   reward-runner: "<prefix><yellow>Your family came second this week. Here's your share.</yellow>"
+  season-usage: "<prefix><gray>End the season (final standings, rewards, monument):</gray> <yellow>/family season end confirm</yellow>"
+  season-empty: "<prefix><red>No family has season points yet.</red>"
+  season-won: "<prefix><gold><bold><season> IS OVER:</bold></gold> <family> <gray>are the champions with</gray> <white><points></white> <gray>points! MVP:</gray> <white><mvp></white>"
+  season-ended: "<prefix><gray><season> ended. Points reset; hall-of-fame.yml updated.</gray>"
+  season-reward-winner: "<prefix><gold>Your family won the season! Here are your champion rewards.</gold>"
+  season-reward-runner: "<prefix><yellow>Your family finished second this season. Here are your rewards.</yellow>"
 
 stall:
   disabled: "<prefix><gray>Stall rentals are not available.</gray>"
@@ -170,6 +176,23 @@ fund:
 flight:
   left-claim: "<prefix><yellow>You left your faction's land, so your flight stopped.</yellow> <gray>No fall damage this time.</gray>"
   not-here: "<prefix><red>You can only fly in your own faction's land.</red>"
+
+stash:
+  disabled: "<prefix><gray>The stash hunt is not running.</gray>"
+  found: "<prefix><gold>You found a hidden stash in <area>!</gold> <gray>(<found>/<total>)</gray>"
+  milestone: "<prefix><gold><found> stashes found!</gold> <gray>Here's a bonus.</gray>"
+  complete: "<prefix><gold><bold>STASH HUNTER:</bold></gold> <white><player></white> <gray>found all <total> hidden stashes!</gray>"
+  status: "<prefix><gold>Hidden stashes:</gold> <white><found>/<total></white> <gray>found. Look for faint sparkles.</gray>"
+  area: "<gray> - <area>: <white><found>/<total></white></gray>"
+
+founders:
+  welcome: "<prefix><gold>Welcome, Founder!</gold> <gray>You joined in Season 5's first days: enjoy your Founder tag and cosmetics.</gray>"
+  no-permission: "<prefix><red>You can't do that.</red>"
+  started: "<prefix><gold>Founders window open until <until>.</gold>"
+  stopped: "<prefix><gray>Founders window closed.</gray>"
+  open: "<prefix><gold>Founders window open until <until>.</gold>"
+  closed: "<prefix><gray>The founders window closed on <until>.</gray>"
+  not-started: "<prefix><gray>The founders window hasn't been opened yet (/founders start).</gray>"
 
 bounty:
   usage: "<prefix><gray>Usage:</gray> <yellow>/bounty set <player> <amount></yellow> <gray>|</gray> <yellow>/bounty check <player></yellow> <gray>|</gray> <yellow>/bounty list</yellow>"

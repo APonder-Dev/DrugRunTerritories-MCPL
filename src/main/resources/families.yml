@@ -33,3 +33,15 @@ weekly:
   runner-up-rewards:
   - "eco give %player% 10000"
   - "cr give to %player% vote 2"
+season:
+  # /family season end confirm ends the season: final standings, rewards, hall-of-fame.yml, the monument.
+  name: "Season 5"
+  min-contribution: 100          # season points a member needs to share the season rewards
+  winner-rewards: []
+  runner-up-rewards: []
+  monument:                      # a DecentHolograms hologram for the champions; leave world empty for none
+    world: ""
+    x: 0
+    y: 0
+    z: 0
+  commands: []                   # extra console commands: %family% %points% %mvp% %season%

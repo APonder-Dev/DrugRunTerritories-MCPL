@@ -92,6 +92,9 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
     private volatile dev.aponder.drugrun.territories.stalls.StallSettings stallSettings;
     private dev.aponder.drugrun.territories.stalls.StallService stalls;
     private volatile dev.aponder.drugrun.territories.fund.SeasonFund.Settings fundSettings;
+    private volatile dev.aponder.drugrun.territories.streets.StashHunt.Settings stashSettings;
+    private volatile dev.aponder.drugrun.territories.streets.FoundersService.Settings founderSettings;
+    private dev.aponder.drugrun.territories.streets.StashHunt stashHunt;
     private TerritoryService territories;
     private ProgressionService progression;
     private IncomeService income;
@@ -252,6 +255,19 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         fund.load();
         registerCommand("fund", "The Season Fund: a server-wide goal", List.of("seasonfund"), fund);
         TerritoryPlaceholders.hookFund(fund);
+        stashSettings = dev.aponder.drugrun.territories.streets.StashHunt.Settings.from(loadYaml("stashes.yml", true));
+        stashHunt = new dev.aponder.drugrun.territories.streets.StashHunt(dataStore, () -> stashSettings, messages, mainThread, getLogger());
+        pm.registerEvents(stashHunt, this);
+        stashHunt.loadOnline();
+        registerCommand("stashes", "Hidden stashes you have found", List.of("stash"), stashHunt);
+        founderSettings = founderSettings(loadYaml("streets.yml", true));
+        dev.aponder.drugrun.territories.streets.FoundersService founders = new dev.aponder.drugrun.territories.streets.FoundersService(
+                dataStore, () -> founderSettings, messages, mainThread, getLogger());
+        founders.load();
+        pm.registerEvents(founders, this);
+        registerCommand("founders", "Season founders window", List.of(), founders);
+        families.setBalances(id -> economy == null ? 0 : economy.balance(id));
+        TerritoryPlaceholders.hookExtras(stashHunt, id -> economy == null ? 0 : economy.balance(id));
         TerritoryPlaceholders.hook(families, streets.bountiesEnabled() ? bountyService : null, dailyStreaks,
                 v -> economy == null ? String.format(java.util.Locale.ROOT, "%,.0f", v) : economy.format(v));
         getServer().getServicesManager().register(DrugRunTerritoriesApi.class, new ApiImpl(territories, progression, factions, policy),
@@ -295,6 +311,12 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         }
         if (stalls != null) {
             tasks.add(getServer().getScheduler().runTaskTimer(this, stalls::tick, 20L * 60, 20L * 60));
+        }
+        if (stashHunt != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, stashHunt::tick, 40L, 20L));
+        }
+        if (families != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, families::refreshNetWorth, 20L * 30, 20L * 300));
         }
     }
 
@@ -381,6 +403,8 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         familySettings = dev.aponder.drugrun.territories.families.FamilySettings.from(loadYaml("families.yml", true));
         stallSettings = dev.aponder.drugrun.territories.stalls.StallSettings.from(loadYaml("stalls.yml", true));
         fundSettings = dev.aponder.drugrun.territories.fund.SeasonFund.Settings.from(loadYaml("fund.yml", true));
+        stashSettings = dev.aponder.drugrun.territories.streets.StashHunt.Settings.from(loadYaml("stashes.yml", true));
+        founderSettings = founderSettings(loadYaml("streets.yml", true));
         economy = hookEconomy(next);
         income.reconfigure(next.income(), economy);
         display.clear();
@@ -431,6 +455,11 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         return new dev.aponder.drugrun.territories.streets.ClaimFlightLock.Settings(
                 y.getBoolean("claim-flight.enabled", false), y.getBoolean("claim-flight.allow-allies", false),
                 java.util.Set.copyOf(y.getStringList("claim-flight.worlds")));
+    }
+
+    private static dev.aponder.drugrun.territories.streets.FoundersService.Settings founderSettings(YamlConfiguration y) {
+        return new dev.aponder.drugrun.territories.streets.FoundersService.Settings(y.getBoolean("founders.enabled", false),
+                Math.max(1, y.getInt("founders.window-days", 14)), y.getStringList("founders.grant"));
     }
 
     private YamlConfiguration loadYaml(String name, boolean merge) {

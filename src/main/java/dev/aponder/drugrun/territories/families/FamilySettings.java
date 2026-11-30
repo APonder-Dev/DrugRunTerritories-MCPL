@@ -12,19 +12,27 @@ import org.bukkit.configuration.ConfigurationSection;
 /**
  * Settings from {@code families.yml}: the story families players join for the season-long Family Wars.
  *
- * @param families       by id, in config order
- * @param balanceMargin  a family can't be joined while it has this many more members than the smallest one (0 = off)
+ * @param families        by id, in config order
+ * @param balanceMargin   a family can't be joined while it has this many more members than the smallest one (0 = off)
  * @param switchCooldownDays days before a player may switch families again
- * @param weeklyRewards  console commands for members of the week's winning family (%player%, %family%)
+ * @param weeklyRewards   console commands for members of the week's winning family (%player%, %family%)
  * @param minContribution weekly points a member needs to share the weekly reward
+ * @param season          season-end rewards and the winners' monument
  */
 public record FamilySettings(boolean enabled, Map<String, Family> families, int balanceMargin, int switchCooldownDays,
                              double pointsPer1000Sold, double pointsPerProcess, double pointsCapture, double pointsDefense,
                              double pointsVault, double pointsKill, long killRepeatSeconds,
-                             List<String> weeklyRewards, List<String> runnerUpRewards, double minContribution) {
+                             List<String> weeklyRewards, List<String> runnerUpRewards, double minContribution, Season season) {
 
     /** A story family. */
     public record Family(String id, String name, String motto) {
+    }
+
+    /**
+     * Season end. {@code monumentWorld} empty = no monument hologram. Commands get %family%, %points%, %mvp%, %season%.
+     */
+    public record Season(String name, List<String> winnerRewards, List<String> runnerUpRewards, double minContribution,
+                         String monumentWorld, double monumentX, double monumentY, double monumentZ, List<String> commands) {
     }
 
     public FamilySettings {
@@ -50,6 +58,16 @@ public record FamilySettings(boolean enabled, Map<String, Family> families, int 
         }
         ConfigurationSection p = root.getConfigurationSection("points");
         ConfigurationSection w = root.getConfigurationSection("weekly");
+        ConfigurationSection se = root.getConfigurationSection("season");
+        Season season = new Season(
+                se == null ? "Season 5" : se.getString("name", "Season 5"),
+                se == null ? List.of() : List.copyOf(se.getStringList("winner-rewards")),
+                se == null ? List.of() : List.copyOf(se.getStringList("runner-up-rewards")),
+                se == null ? 100 : Math.max(0, se.getDouble("min-contribution", 100)),
+                se == null ? "" : se.getString("monument.world", ""),
+                se == null ? 0 : se.getDouble("monument.x"), se == null ? 0 : se.getDouble("monument.y"),
+                se == null ? 0 : se.getDouble("monument.z"),
+                se == null ? List.of() : List.copyOf(se.getStringList("commands")));
         return new FamilySettings(
                 root.getBoolean("enabled", true) && !fams.isEmpty(),
                 fams,
@@ -64,6 +82,7 @@ public record FamilySettings(boolean enabled, Map<String, Family> families, int 
                 p == null ? 600 : Math.max(0, p.getLong("same-victim-seconds", 600)),
                 w == null ? List.of() : w.getStringList("winner-rewards"),
                 w == null ? List.of() : w.getStringList("runner-up-rewards"),
-                w == null ? 10 : Math.max(0, w.getDouble("min-contribution", 10)));
+                w == null ? 10 : Math.max(0, w.getDouble("min-contribution", 10)),
+                season);
     }
 }

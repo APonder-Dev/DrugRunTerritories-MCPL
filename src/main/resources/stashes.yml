@@ -1,0 +1,10 @@
+# Hidden stashes: walk up to one to find it (once per player).
+enabled: false
+radius: 2                 # blocks: how close counts as finding it
+hint-radius: 6            # blocks: a faint sparkle shows this close (only to players who haven't found it)
+milestone-every: 10
+rewards:
+  per-find: []            # console commands, %player%
+  milestone: []
+  complete: []
+stashes: {}               # id: {area, world, x, y, z}

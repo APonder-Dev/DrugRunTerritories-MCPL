@@ -28,7 +28,8 @@ public final class Migrations {
             new Migration(2, "sale and processing statistics", Migrations::v2),
             new Migration(3, "bounties and daily streaks", Migrations::v3),
             new Migration(4, "family wars", Migrations::v4),
-            new Migration(5, "shop stall rentals", Migrations::v5));
+            new Migration(5, "shop stall rentals", Migrations::v5),
+            new Migration(6, "stash hunt", Migrations::v6));
 
     private Migrations() {
     }
@@ -87,6 +88,14 @@ public final class Migrations {
                         + "faction_id VARCHAR(64) NULL,"
                         + "event VARCHAR(32) NOT NULL,"
                         + "occurred_at BIGINT NOT NULL)");
+    }
+
+    private static List<String> v6(DataStore db) {
+        return List.of("CREATE TABLE IF NOT EXISTS " + db.table("stash_finds") + " ("
+                + "player VARCHAR(36) NOT NULL,"
+                + "stash VARCHAR(64) NOT NULL,"
+                + "found_at BIGINT NOT NULL,"
+                + "PRIMARY KEY (player, stash))");
     }
 
     private static List<String> v5(DataStore db) {
