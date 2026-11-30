@@ -278,8 +278,9 @@ public final class StreetRep implements Listener, BasicCommand, CaptureListener 
         Settings s = settings.get();
         if (!s.enabled()) return;
         switch (event) {
-            case CaptureEvent.Completed c -> giveFaction(c.factionId(), territory.type() == TerritoryType.VAULT ? s.vaultRaid() : s.capture());
-            case CaptureEvent.Defended d -> giveFaction(d.ownerFactionId(), s.defense());
+            case CaptureEvent.Completed c -> giveFaction(c.factionId(), (territory.type() == TerritoryType.VAULT ? s.vaultRaid() : s.capture())
+                    * dev.aponder.drugrun.territories.season.TurfWars.captureMultiplier());
+            case CaptureEvent.Defended d -> giveFaction(d.ownerFactionId(), s.defense() * dev.aponder.drugrun.territories.season.TurfWars.captureMultiplier());
             default -> {
             }
         }

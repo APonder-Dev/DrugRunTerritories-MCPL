@@ -30,7 +30,8 @@ public final class Migrations {
             new Migration(4, "family wars", Migrations::v4),
             new Migration(5, "shop stall rentals", Migrations::v5),
             new Migration(6, "stash hunt", Migrations::v6),
-            new Migration(7, "street rep", Migrations::v7));
+            new Migration(7, "street rep", Migrations::v7),
+            new Migration(8, "contracts, milestones, faction boosts, featured stalls", Migrations::v8));
 
     private Migrations() {
     }
@@ -89,6 +90,30 @@ public final class Migrations {
                         + "faction_id VARCHAR(64) NULL,"
                         + "event VARCHAR(32) NOT NULL,"
                         + "occurred_at BIGINT NOT NULL)");
+    }
+
+    private static List<String> v8(DataStore db) {
+        return List.of(
+                "CREATE TABLE IF NOT EXISTS " + db.table("contract_progress") + " ("
+                        + "player VARCHAR(36) NOT NULL,"
+                        + "week BIGINT NOT NULL,"
+                        + "contract VARCHAR(64) NOT NULL,"
+                        + "progress DOUBLE NOT NULL,"
+                        + "done INT NOT NULL,"
+                        + "PRIMARY KEY (player, week, contract))",
+                "CREATE TABLE IF NOT EXISTS " + db.table("milestones_done") + " ("
+                        + "player VARCHAR(36) NOT NULL,"
+                        + "milestone VARCHAR(64) NOT NULL,"
+                        + "done_at BIGINT NOT NULL,"
+                        + "PRIMARY KEY (player, milestone))",
+                "CREATE TABLE IF NOT EXISTS " + db.table("faction_boosts") + " ("
+                        + "faction VARCHAR(64) NOT NULL,"
+                        + "kind VARCHAR(16) NOT NULL,"
+                        + "expires_at BIGINT NOT NULL,"
+                        + "PRIMARY KEY (faction, kind))",
+                "CREATE TABLE IF NOT EXISTS " + db.table("stall_features") + " ("
+                        + "region VARCHAR(64) NOT NULL PRIMARY KEY,"
+                        + "until BIGINT NOT NULL)");
     }
 
     private static List<String> v7(DataStore db) {

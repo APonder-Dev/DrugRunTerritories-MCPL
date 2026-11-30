@@ -1,0 +1,35 @@
+# Turf Wars (/turfwar): scheduled windows when territory fights count for more (the Season 4 clash feel).
+# During a war: captures, defences and kills in the war worlds score points for your faction, captures pay
+# capture-bonus to every online member, and capture rewards for Street Rep and Family Wars are multiplied.
+# When it ends, the top three factions' online members and everyone who scored are rewarded.
+enabled: true
+timezone: Europe/London
+times: ["14:00", "18:00", "21:00"]
+duration-minutes: 30
+worlds: [gta]
+capture-multiplier: 2
+points:
+  capture: 10
+  defense: 5
+  kill: 1
+capture-bonus:
+  - "cr give to %player% clashreward 1"
+rewards:
+  first:
+    - "cr give to %player% clashreward 3"
+    - "cr give to %player% epic 1"
+    - "eco give %player% 25000"
+  second:
+    - "cr give to %player% clashreward 2"
+    - "eco give %player% 15000"
+  third:
+    - "cr give to %player% clashreward 1"
+    - "eco give %player% 10000"
+  participation:
+    - "eco give %player% 5000"
+  participation-min-points: 1
+# The clash dealer (NPC 438) only trades during a war. End commands also run at startup.
+start-commands:
+  - "npc spawn 438"
+end-commands:
+  - "npc despawn --id 438"

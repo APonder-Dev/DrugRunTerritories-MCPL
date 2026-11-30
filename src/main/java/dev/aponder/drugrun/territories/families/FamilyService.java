@@ -376,8 +376,9 @@ public final class FamilyService implements Listener, BasicCommand, CaptureListe
         FamilySettings s = settings.get();
         if (!s.enabled()) return;
         switch (event) {
-            case CaptureEvent.Completed c -> split(c.factionId(), territory.type() == TerritoryType.VAULT ? s.pointsVault() : s.pointsCapture());
-            case CaptureEvent.Defended d -> split(d.ownerFactionId(), s.pointsDefense());
+            case CaptureEvent.Completed c -> split(c.factionId(), (territory.type() == TerritoryType.VAULT ? s.pointsVault() : s.pointsCapture())
+                    * dev.aponder.drugrun.territories.season.TurfWars.captureMultiplier());
+            case CaptureEvent.Defended d -> split(d.ownerFactionId(), s.pointsDefense() * dev.aponder.drugrun.territories.season.TurfWars.captureMultiplier());
             default -> {
             }
         }

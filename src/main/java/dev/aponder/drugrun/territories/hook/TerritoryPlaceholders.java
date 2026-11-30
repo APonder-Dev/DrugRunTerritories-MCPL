@@ -102,6 +102,31 @@ public final class TerritoryPlaceholders extends PlaceholderExpansion {
 
     private static volatile dev.aponder.drugrun.territories.streets.StreetRep rep;
 
+    private static volatile dev.aponder.drugrun.territories.season.TurfWars turf;
+    private static volatile dev.aponder.drugrun.territories.season.Contracts contracts;
+    private static volatile dev.aponder.drugrun.territories.season.Milestones milestones;
+    private static volatile dev.aponder.drugrun.territories.season.FactionBoosts boosts;
+    private static volatile dev.aponder.drugrun.territories.faction.FactionProvider factionLookup;
+    private static volatile dev.aponder.drugrun.territories.stalls.MarketBoard market;
+    private static volatile dev.aponder.drugrun.territories.stalls.StallService stallService;
+
+    /** Hooks turf wars, contracts, milestones and faction boosts into the placeholders. */
+    public static void hookSeason(dev.aponder.drugrun.territories.season.TurfWars t, dev.aponder.drugrun.territories.season.Contracts c,
+                                  dev.aponder.drugrun.territories.season.Milestones m, dev.aponder.drugrun.territories.season.FactionBoosts b,
+                                  dev.aponder.drugrun.territories.faction.FactionProvider f) {
+        turf = t;
+        contracts = c;
+        milestones = m;
+        boosts = b;
+        factionLookup = f;
+    }
+
+    /** Hooks the market board into the placeholders. */
+    public static void hookMarket(dev.aponder.drugrun.territories.stalls.MarketBoard m, dev.aponder.drugrun.territories.stalls.StallService s) {
+        market = m;
+        stallService = s;
+    }
+
     /** Hooks Street Rep into the placeholders. */
     public static void hookRep(dev.aponder.drugrun.territories.streets.StreetRep r) {
         rep = r;
@@ -115,6 +140,60 @@ public final class TerritoryPlaceholders extends PlaceholderExpansion {
     @Override
     public String onRequest(OfflinePlayer player, String params) {
         String p = params.toLowerCase(Locale.ROOT);
+        if (p.startsWith("turfwar")) {
+            var t = turf;
+            if (t == null) return p.equals("turfwar_active") ? "no" : "";
+            if (p.equals("turfwar")) return t.status();
+            if (p.equals("turfwar_active")) return t.active() ? "yes" : "no";
+            String[] parts = p.split("_");
+            if (parts.length == 4 && parts[1].equals("top")) {
+                try {
+                    return t.top(Integer.parseInt(parts[2]), parts[3].equals("name"));
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+            }
+            return null;
+        }
+        if (p.equals("contracts")) {
+            var c = contracts;
+            return c == null || player == null ? "0/0" : c.summary(player.getUniqueId());
+        }
+        if (p.equals("milestones")) {
+            var m = milestones;
+            return m == null || player == null ? "0/0" : m.doneCount(player.getUniqueId()) + "/" + m.total();
+        }
+        if (p.startsWith("fboost_")) {
+            var b = boosts;
+            var f = factionLookup;
+            if (b == null || f == null || player == null) return "0";
+            try {
+                var kind = dev.aponder.drugrun.territories.season.FactionBoosts.Kind.valueOf(p.substring(7).toUpperCase(Locale.ROOT));
+                return f.factionOf(player.getUniqueId()).map(x -> String.valueOf(b.remainingMs(x.id(), kind) / 60_000L)).orElse("0");
+            } catch (RuntimeException e) {
+                return "0";
+            }
+        }
+        if (p.startsWith("featured_")) {
+            var m = market;
+            var s = stallService;
+            String[] parts = p.split("_");
+            if (m == null || s == null || parts.length != 3) return "";
+            int n;
+            try {
+                n = Integer.parseInt(parts[1]);
+            } catch (NumberFormatException e) {
+                return null;
+            }
+            var list = m.featuredStalls();
+            if (n < 1 || n > list.size()) return parts[2].equals("stall") ? "-" : "";
+            String stall = list.get(n - 1);
+            if (parts[2].equals("stall")) return stall;
+            return s.renterOf(stall).map(id -> {
+                String name = org.bukkit.Bukkit.getOfflinePlayer(id).getName();
+                return name == null ? "?" : name;
+            }).orElse("");
+        }
         if (p.startsWith("streetrep")) {
             var r = rep;
             if (r == null || player == null) return p.equals("streetrep_tier") ? "" : "0";

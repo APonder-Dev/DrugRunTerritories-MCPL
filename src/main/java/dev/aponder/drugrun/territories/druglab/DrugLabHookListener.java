@@ -30,6 +30,9 @@ final class DrugLabHookListener implements Listener {
     /** Street Rep; set by the plugin when it is on. */
     static volatile dev.aponder.drugrun.territories.streets.StreetRep rep;
 
+    /** Weekly contracts; set by the plugin. */
+    static volatile dev.aponder.drugrun.territories.season.Contracts contracts;
+
     private final FactionProvider factions;
     private final ProgressionService progression;
     private final Supplier<Settings> settings;
@@ -61,6 +64,10 @@ final class DrugLabHookListener implements Listener {
         if (rep != null) {
             rep.onSale(event.getPlayer().getUniqueId(), event.getPrice());
         }
+        if (contracts != null) {
+            contracts.record(event.getPlayer().getUniqueId(), dev.aponder.drugrun.territories.season.Contracts.Type.SELL_MONEY,
+                    event.getPrice(), event.getPlayer().getWorld().getName());
+        }
         try {
             factions.factionOf(event.getPlayer().getUniqueId())
                     .ifPresent(f -> progression.recordSale(f.id(), event.getAmount(), event.getPrice()));
@@ -81,6 +88,10 @@ final class DrugLabHookListener implements Listener {
         }
         if (rep != null) {
             rep.onStationJob(collector.getUniqueId());
+        }
+        if (contracts != null) {
+            contracts.record(collector.getUniqueId(), dev.aponder.drugrun.territories.season.Contracts.Type.STATION_JOBS, 1,
+                    collector.getWorld().getName());
         }
         try {
             factions.factionOf(collector.getUniqueId()).ifPresent(f -> progression.recordProcessing(f.id()));

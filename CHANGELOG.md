@@ -5,6 +5,10 @@ All notable changes to DrugRunTerritories. Versions follow [Semantic Versioning]
 ## [0.1.0-SNAPSHOT] - 2026-11-24
 
 ### Added (Season 5)
+- Season systems (docs/SEASON.md): Turf Wars (`/turfwar`, scheduled capture windows with top-3 rewards and a
+  capture multiplier for Street Rep and Family Wars), weekly contracts (`/contracts`), lifetime milestones
+  (`/milestones`), faction boosters (`/fboost`) and the market board (`/market`, featured stalls and the cheapest
+  QuickShop listings). Storage migration 8.
 - Street Rep (`reputation` in streets.yml, `/rep`): personal reputation from sales, station jobs, captures, defences,
   vault raids and kills, lost to seizures and deaths, fading weekly. Tiers pay one-time rewards and raise dealer
   prices (capped at the dealer's buy price). Placeholders `%drugrun_streetrep%` (+ `_raw`, `_tier`, `_next`,

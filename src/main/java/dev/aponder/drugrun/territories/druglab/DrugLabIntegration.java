@@ -51,6 +51,14 @@ public final class DrugLabIntegration {
         Bukkit.getPluginManager().registerEvents(new StreetRepSaleBonus(() -> DrugLabHookListener.rep), owner);
     }
 
+    /** Faction boosters (growth, processing, sale prices) and contract progress for sales, station jobs and harvests. */
+    public static void setSeason(Plugin owner, dev.aponder.drugrun.territories.season.Contracts contracts) {
+        DrugLabHookListener.contracts = contracts;
+        SeasonDrugLabHooks hooks = new SeasonDrugLabHooks(() -> DrugLabHookListener.contracts);
+        Bukkit.getPluginManager().registerEvents(hooks, owner);
+        Bukkit.getServicesManager().register(ModifierProvider.class, hooks, owner, ServicePriority.Normal);
+    }
+
     public static boolean hasExtendedApi() {
         ClassLoader loader = DrugLabIntegration.class.getClassLoader();
         for (String name : new String[] {"dev.aponder.druglab.api.modifier.ModifierProvider",

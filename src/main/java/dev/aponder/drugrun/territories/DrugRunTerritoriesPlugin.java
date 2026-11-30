@@ -98,6 +98,14 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
     private dev.aponder.drugrun.territories.streets.StreetRep streetRep;
     private volatile dev.aponder.drugrun.territories.streets.StreetRep.Settings repSettings;
     private volatile dev.aponder.drugrun.territories.raid.RaidAlerts.Settings raidAlertSettings;
+    private volatile dev.aponder.drugrun.territories.season.TurfWars.Settings turfSettings;
+    private volatile dev.aponder.drugrun.territories.season.Contracts.Settings contractSettings;
+    private volatile dev.aponder.drugrun.territories.season.Milestones.Settings milestoneSettings;
+    private volatile dev.aponder.drugrun.territories.season.FactionBoosts.Settings boostSettings;
+    private volatile dev.aponder.drugrun.territories.stalls.MarketBoard.Settings marketSettings;
+    private dev.aponder.drugrun.territories.season.TurfWars turfWars;
+    private dev.aponder.drugrun.territories.season.Contracts contracts;
+    private dev.aponder.drugrun.territories.season.Milestones milestones;
     private TerritoryService territories;
     private ProgressionService progression;
     private IncomeService income;
@@ -251,6 +259,12 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
             stalls.load();
             pm.registerEvents(stalls, this);
             registerCommand("stall", "Rent a shop stall", List.of("stalls"), stalls);
+            marketSettings = dev.aponder.drugrun.territories.stalls.MarketBoard.Settings.from(loadYaml("stalls.yml", true));
+            dev.aponder.drugrun.territories.stalls.MarketBoard market = new dev.aponder.drugrun.territories.stalls.MarketBoard(
+                    dataStore, () -> marketSettings, stalls, () -> economy, messages, mainThread, getLogger());
+            market.load();
+            registerCommand("market", "Featured stalls and the cheapest player shops", List.of("markets"), market);
+            TerritoryPlaceholders.hookMarket(market, stalls);
         }
         fundSettings = dev.aponder.drugrun.territories.fund.SeasonFund.Settings.from(loadYaml("fund.yml", true));
         dev.aponder.drugrun.territories.fund.SeasonFund fund = new dev.aponder.drugrun.territories.fund.SeasonFund(dataStore,
@@ -275,6 +289,34 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
             DrugLabIntegration.setStreetRep(this, streetRep);
         }
         TerritoryPlaceholders.hookRep(streetRep);
+        turfSettings = dev.aponder.drugrun.territories.season.TurfWars.Settings.from(loadYaml("turfwars.yml", true));
+        turfWars = new dev.aponder.drugrun.territories.season.TurfWars(() -> turfSettings, factions, messages, getLogger());
+        pm.registerEvents(turfWars, this);
+        territories.addListener(turfWars);
+        registerCommand("turfwar", "Turf Wars: scheduled territory fights", List.of("turfwars", "clash"), turfWars);
+        getServer().getScheduler().runTaskLater(this, turfWars::startup, 100L);
+        contractSettings = dev.aponder.drugrun.territories.season.Contracts.Settings.from(loadYaml("contracts.yml", true));
+        contracts = new dev.aponder.drugrun.territories.season.Contracts(dataStore, () -> contractSettings, factions, messages, mainThread, getLogger());
+        pm.registerEvents(contracts, this);
+        territories.addListener(contracts);
+        contracts.loadOnline();
+        registerCommand("contracts", "This week's contracts", List.of("contract", "weekly"), contracts);
+        final dev.aponder.drugrun.territories.season.Contracts contractsRef = contracts;
+        stashHunt.onFind(id -> contractsRef.record(id, dev.aponder.drugrun.territories.season.Contracts.Type.STASHES, 1, null));
+        milestoneSettings = dev.aponder.drugrun.territories.season.Milestones.Settings.from(loadYaml("milestones.yml", true));
+        milestones = new dev.aponder.drugrun.territories.season.Milestones(dataStore, () -> milestoneSettings, messages, mainThread, getLogger());
+        pm.registerEvents(milestones, this);
+        milestones.loadOnline();
+        registerCommand("milestones", "Your milestones and the tags they unlock", List.of("achievements"), milestones);
+        boostSettings = dev.aponder.drugrun.territories.season.FactionBoosts.Settings.from(loadYaml("boosts.yml", true));
+        dev.aponder.drugrun.territories.season.FactionBoosts boosts = new dev.aponder.drugrun.territories.season.FactionBoosts(
+                dataStore, () -> boostSettings, factions, () -> economy, messages, mainThread, getLogger());
+        boosts.load();
+        registerCommand("fboost", "Faction boosters", List.of("factionboost", "boosts"), boosts);
+        if (drugLabActive && DrugLabIntegration.hasExtendedApi()) {
+            DrugLabIntegration.setSeason(this, contracts);
+        }
+        TerritoryPlaceholders.hookSeason(turfWars, contracts, milestones, boosts, factions);
         founderSettings = founderSettings(loadYaml("streets.yml", true));
         dev.aponder.drugrun.territories.streets.FoundersService founders = new dev.aponder.drugrun.territories.streets.FoundersService(
                 dataStore, () -> founderSettings, messages, mainThread, getLogger());
@@ -333,6 +375,18 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         if (streetRep != null) {
             tasks.add(getServer().getScheduler().runTaskTimer(this, streetRep::flush, 20L * 60, 20L * 60));
         }
+        if (turfWars != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, turfWars::tick, 20L, 20L));
+        }
+        if (contracts != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, () -> {
+                contracts.tickPlaytime();
+                contracts.flush();
+            }, 20L * 60, 20L * 60));
+        }
+        if (milestones != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, milestones::check, 20L * 30, 20L * 60));
+        }
         if (families != null) {
             tasks.add(getServer().getScheduler().runTaskTimer(this, families::refreshNetWorth, 20L * 30, 20L * 300));
         }
@@ -347,6 +401,12 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         }
         if (streetRep != null) {
             streetRep.flush();
+        }
+        if (contracts != null) {
+            contracts.flush();
+        }
+        if (turfWars != null && turfWars.active()) {
+            turfWars.finish();
         }
         getServer().getServicesManager().unregisterAll(this);
         if (display != null) {
@@ -428,6 +488,11 @@ public final class DrugRunTerritoriesPlugin extends JavaPlugin implements Listen
         founderSettings = founderSettings(loadYaml("streets.yml", true));
         repSettings = dev.aponder.drugrun.territories.streets.StreetRep.Settings.from(loadYaml("streets.yml", true));
         raidAlertSettings = dev.aponder.drugrun.territories.raid.RaidAlerts.Settings.from(loadYaml("streets.yml", true));
+        turfSettings = dev.aponder.drugrun.territories.season.TurfWars.Settings.from(loadYaml("turfwars.yml", true));
+        contractSettings = dev.aponder.drugrun.territories.season.Contracts.Settings.from(loadYaml("contracts.yml", true));
+        milestoneSettings = dev.aponder.drugrun.territories.season.Milestones.Settings.from(loadYaml("milestones.yml", true));
+        boostSettings = dev.aponder.drugrun.territories.season.FactionBoosts.Settings.from(loadYaml("boosts.yml", true));
+        marketSettings = dev.aponder.drugrun.territories.stalls.MarketBoard.Settings.from(loadYaml("stalls.yml", true));
         economy = hookEconomy(next);
         income.reconfigure(next.income(), economy);
         display.clear();

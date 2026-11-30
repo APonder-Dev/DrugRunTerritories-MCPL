@@ -71,6 +71,12 @@ public final class StashHunt implements Listener, BasicCommand {
     private final Executor mainThread;
     private final Logger logger;
     private final Map<UUID, Set<String>> found = new ConcurrentHashMap<>();
+    /** Called with the finder on every new find (weekly contracts). */
+    private volatile java.util.function.Consumer<UUID> onFind = id -> { };
+
+    public void onFind(java.util.function.Consumer<UUID> listener) {
+        onFind = listener == null ? id -> { } : listener;
+    }
 
     public StashHunt(DataStore store, Supplier<Settings> settings, Messages messages, Executor mainThread, Logger logger) {
         this.store = store;
@@ -168,6 +174,7 @@ public final class StashHunt implements Listener, BasicCommand {
             return null;
         });
         run(s.perFind(), p);
+        onFind.accept(id);
         messages.send(p, "stash.found", Messages.text("area", st.area()), Messages.text("found", n), Messages.text("total", total));
         p.playSound(p.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.4f);
         if (n == total) {

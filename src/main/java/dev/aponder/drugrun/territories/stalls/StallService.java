@@ -267,6 +267,17 @@ public final class StallService implements Listener, BasicCommand {
         return regions.at(p.getLocation(), s.stalls().keySet());
     }
 
+    /** The stall this player rents, if any. */
+    public Optional<String> rentedBy(UUID player) {
+        return rentals.entrySet().stream().filter(e -> e.getValue().renter().equals(player)).map(Map.Entry::getKey).findFirst();
+    }
+
+    /** Who rents this stall, if anyone. */
+    public Optional<UUID> renterOf(String region) {
+        Rental r = rentals.get(region);
+        return r == null ? Optional.empty() : Optional.of(r.renter());
+    }
+
     private Optional<String> mine(Player p) {
         return rentals.entrySet().stream().filter(e -> e.getValue().renter().equals(p.getUniqueId())).map(Map.Entry::getKey).findFirst();
     }

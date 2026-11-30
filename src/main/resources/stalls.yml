@@ -10,3 +10,11 @@ groups:
     rent: 10000
     permission: ""
     regions: []
+
+# Market board (/market): featured stalls first, then the cheapest player shops for an item.
+market:
+  enabled: true
+  feature-cost: 25000      # /market feature: put your stall on the board
+  feature-hours: 24
+  max-featured: 5
+  results: 8

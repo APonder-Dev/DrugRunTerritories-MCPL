@@ -1,0 +1,21 @@
+# Weekly contracts (/contracts): every Monday, per-week goals are drawn for everyone from the pool.
+# Types: SELL_MONEY, STATION_JOBS, HARVEST, KILLS, CAPTURES, VAULT_RAIDS, STASHES, PLAYTIME_MINUTES.
+# worlds (optional) limits where progress counts.
+enabled: true
+per-week: 3
+all-done:
+  - "cr give to %player% epic 1"
+  - "eco give %player% 25000"
+pool:
+  sell_50k:    { name: "<green>Move $50,000 of product to dealers</green>", type: SELL_MONEY, goal: 50000, commands: ["eco give %player% 10000", "cr give to %player% vote 1"] }
+  sell_150k:   { name: "<green>Move $150,000 of product to dealers</green>", type: SELL_MONEY, goal: 150000, commands: ["eco give %player% 25000", "cr give to %player% rare 1"] }
+  jobs_40:     { name: "<light_purple>Run 40 station jobs</light_purple>", type: STATION_JOBS, goal: 40, commands: ["eco give %player% 10000", "cr give to %player% vote 1"] }
+  jobs_120:    { name: "<light_purple>Run 120 station jobs</light_purple>", type: STATION_JOBS, goal: 120, commands: ["eco give %player% 25000", "cr give to %player% rare 1"] }
+  harvest_100: { name: "<yellow>Harvest 100 herbs</yellow>", type: HARVEST, goal: 100, commands: ["eco give %player% 10000", "cr give to %player% vote 1"] }
+  harvest_300: { name: "<yellow>Harvest 300 herbs</yellow>", type: HARVEST, goal: 300, commands: ["eco give %player% 25000", "cr give to %player% rare 1"] }
+  kills_gta:   { name: "<red>Win 10 fights in GTA</red>", type: KILLS, goal: 10, worlds: [gta], commands: ["eco give %player% 15000", "cr give to %player% clashreward 1"] }
+  kills_25:    { name: "<red>Win 25 fights anywhere</red>", type: KILLS, goal: 25, commands: ["eco give %player% 25000", "cr give to %player% rare 1"] }
+  captures_3:  { name: "<gold>Take 3 territories with your faction</gold>", type: CAPTURES, goal: 3, commands: ["eco give %player% 20000", "cr give to %player% clashreward 2"] }
+  vaults_2:    { name: "<aqua>Crack 2 vaults</aqua>", type: VAULT_RAIDS, goal: 2, commands: ["eco give %player% 20000", "cr give to %player% rare 1"] }
+  stashes_5:   { name: "<white>Find 5 hidden stashes</white>", type: STASHES, goal: 5, commands: ["eco give %player% 15000", "cr give to %player% vote 2"] }
+  playtime_10h: { name: "<gray>Play for 10 hours</gray>", type: PLAYTIME_MINUTES, goal: 600, commands: ["eco give %player% 10000", "cr give to %player% vote 2"] }
