@@ -1,5 +1,5 @@
 # Faction boosters (/fboost): an officer pays in-game money for a faction-wide boost. Buying again while one is
-# active extends it, up to max-minutes. DrugLab still caps growth and processing at its modifiers.max-* values.
+# active extends it, up to max-minutes. FadedLab still caps growth and processing at its modifiers.max-* values.
 enabled: true
 min-rank: MODERATOR
 max-minutes: 180

@@ -2,21 +2,21 @@
 
 ## Principle
 
-FactionsUUID decides raids: DTR, raidability, shields, grace, claim protection and TNT rules in claims. WorldGuard decides its regions. DrugRunTerritories **only ever removes blocks from an explosion, never adds any**, so it can't open a hole in either plugin's protection. Explosions are never cancelled as a whole, so TNT cannons keep working wherever FactionsUUID allows them.
+FactionsUUID decides raids: DTR, raidability, shields, grace, claim protection and TNT rules in claims. WorldGuard decides its regions. FadedTerritories **only ever removes blocks from an explosion, never adds any**, so it can't open a hole in either plugin's protection. Explosions are never cancelled as a whole, so TNT cannons keep working wherever FactionsUUID allows them.
 
-## What DrugRunTerritories adds
+## What FadedTerritories adds
 
-Explosion block lists are filtered at LOW priority, before DrugLab (HIGH) and before logging plugins:
+Explosion block lists are filtered at LOW priority, before FadedLab (HIGH) and before logging plugins:
 
 | Block | Land state | Result |
 |---|---|---|
 | Inside an ARENA territory | any | protected |
 | Ordinary block | any | left to FactionsUUID / WorldGuard |
-| DrugLab plant, soil or station | VULNERABLE (raidable) | left to DrugLab (`explosions-break-plants`) |
-| DrugLab plant, soil or station | PROTECTED, SHIELDED, GRACE | protected (`protect-druglab-in-protected-claims`) |
-| DrugLab plant, soil or station | SERVER_PROTECTED | protected |
-| DrugLab plant, soil or station | WILDERNESS | `wilderness-druglab-explosions`: ALLOW or PREVENT |
-| DrugLab block, raid state unreadable | — | protected (`fail-closed`) |
+| FadedLab plant, soil or station | VULNERABLE (raidable) | left to FadedLab (`explosions-break-plants`) |
+| FadedLab plant, soil or station | PROTECTED, SHIELDED, GRACE | protected (`protect-fadedlab-in-protected-claims`) |
+| FadedLab plant, soil or station | SERVER_PROTECTED | protected |
+| FadedLab plant, soil or station | WILDERNESS | `wilderness-fadedlab-explosions`: ALLOW or PREVENT |
+| FadedLab block, raid state unreadable | — | protected (`fail-closed`) |
 
 - A multi-block plant uses the land of its **base** block, so one plant can never be half-protected.
 - An explosion crossing a claim border is evaluated per block owner. Each chunk owner is looked up once per explosion.
@@ -26,7 +26,7 @@ Drops from allowed plant destruction follow `raiding.plant-explosion-drops`. Dro
 
 ## Indirect destruction of arenas
 
-Inside ARENA territories these are blocked (players with `drugrun.territories.bypass.arena` excepted):
+Inside ARENA territories these are blocked (players with `fadedrun.territories.bypass.arena` excepted):
 
 | Source | Event |
 |---|---|
@@ -45,8 +45,8 @@ Other plugins that change blocks directly through the API without firing events 
 
 ## Raid victories
 
-A **validated raid victory** is an enemy kill that makes the victim's faction raidable. DrugRunTerritories checks raidability one tick after the death, after FactionsUUID has applied DTR loss. It counts once per attacker/defender pair per `raid-victory-cooldown-hours` (default 6), so repeatedly dropping a faction's raidability can't be farmed. It grants `raid-victory` XP and reputation and can broadcast `raid.faction-raidable`.
+A **validated raid victory** is an enemy kill that makes the victim's faction raidable. FadedTerritories checks raidability one tick after the death, after FactionsUUID has applied DTR loss. It counts once per attacker/defender pair per `raid-victory-cooldown-hours` (default 6), so repeatedly dropping a faction's raidability can't be farmed. It grants `raid-victory` XP and reputation and can broadcast `raid.faction-raidable`.
 
-## DrugLab crops in claims
+## FadedLab crops in claims
 
-See [DRUGLAB-INTEGRATION.md](DRUGLAB-INTEGRATION.md): footprint checks at planting, frozen growth instead of crossing claims, and access checks for harvest, fertilizer and stations.
+See [FADEDLAB-INTEGRATION.md](FADEDLAB-INTEGRATION.md): footprint checks at planting, frozen growth instead of crossing claims, and access checks for harvest, fertilizer and stations.

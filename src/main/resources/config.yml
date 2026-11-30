@@ -1,9 +1,9 @@
 # ---------------------------------------------------------------------------
-# DrugRunTerritories - main configuration
-# Every key in this file belongs to DrugRunTerritories. None of them exist in
-# FactionsUUID, DrugLab or DrugRunCore. Faction size, DTR, regeneration and
+# FadedTerritories - main configuration
+# Every key in this file belongs to FadedTerritories. None of them exist in
+# FactionsUUID, FadedLab or FadedCore. Faction size, DTR, regeneration and
 # grace are configured in FactionsUUID's own config (see FACTIONS-INTEGRATION.md).
-# Values are validated on startup and on /drugrun admin reload; invalid or
+# Values are validated on startup and on /fadedrun admin reload; invalid or
 # contradictory values stop the load and keep the previous configuration.
 # ---------------------------------------------------------------------------
 config-version: 1
@@ -13,19 +13,19 @@ general:
   debug: false
 
 integrations:
-  drugruncore:
-    # DrugRunCore is not released yet. While false, the plugin uses its own
-    # config/storage layer. Set true to refuse to start without DrugRunCore.
+  fadedcore:
+    # FadedCore is not released yet. While false, the plugin uses its own
+    # config/storage layer. Set true to refuse to start without FadedCore.
     required: false
   factionsuuid:
     # FactionsUUID is always required; this key is informational only.
     required: true
-  druglab:
+  fadedlab:
     # Turns on crop/station authorization, dealer bonuses and production stats.
     enabled: true
-    # Refuse to start when DrugLab is missing while drug bonuses are enabled.
-    # Set false to run without DrugLab (drug bonuses are then inactive).
-    required-for-drug-bonuses: true
+    # Refuse to start when FadedLab is missing while lab bonuses are enabled.
+    # Set false to run without FadedLab (lab bonuses are then inactive).
+    required-for-lab-bonuses: true
   vault:
     enabled: true
   placeholderapi:
@@ -90,20 +90,20 @@ territories:
     respect-worldguard: true
 
 raiding:
-  # Keep DrugLab plants and stations from being blown up in claims that are not raidable
-  # (protected, shielded or in grace). Raidable claims follow DrugLab's own explosion setting.
-  protect-druglab-in-protected-claims: true
-  # Wilderness DrugLab plants and stations: ALLOW lets DrugLab decide, PREVENT keeps them safe.
-  wilderness-druglab-explosions: ALLOW
+  # Keep FadedLab plants and stations from being blown up in claims that are not raidable
+  # (protected, shielded or in grace). Raidable claims follow FadedLab's own explosion setting.
+  protect-fadedlab-in-protected-claims: true
+  # Wilderness FadedLab plants and stations: ALLOW lets FadedLab decide, PREVENT keeps them safe.
+  wilderness-fadedlab-explosions: ALLOW
   # Remove explosion blocks in a claim whose raid state cannot be determined.
   fail-closed: true
-  # Drops when an explosion destroys a DrugLab plant it was allowed to reach (only happens when
-  # DrugLab's own explosions-break-plants setting is on).
-  # NORMAL: DrugLab's drops. REDUCED: keep reduced-drop-fraction of each stack. NONE: nothing drops.
+  # Drops when an explosion destroys a FadedLab plant it was allowed to reach (only happens when
+  # FadedLab's own explosions-break-plants setting is on).
+  # NORMAL: FadedLab's drops. REDUCED: keep reduced-drop-fraction of each stack. NONE: nothing drops.
   plant-explosion-drops: NORMAL
   reduced-drop-fraction: 0.5
 
-druglab:
+fadedlab:
   plants:
     # Every block a plant will ever occupy must be buildable by the planter.
     check-full-footprint: true
@@ -113,7 +113,7 @@ druglab:
     require-access-to-harvest: true
     require-access-to-fertilize: true
   stations:
-    # Opening a DrugLab station needs container access in its claim.
+    # Opening a FadedLab station needs container access in its claim.
     require-container-access: true
 
 progression:
@@ -127,10 +127,10 @@ progression:
     production-milestone-xp: 100
     # Per minute a territory is held.
     control-per-minute: 1
-    # Granted each time members' paid DrugLab dealer sales reach another multiple of this many items. 0 disables.
+    # Granted each time members' paid FadedLab dealer sales reach another multiple of this many items. 0 disables.
     sale-milestone-items: 500
     sale-milestone-xp: 100
-    # Granted once every this many DrugLab processing jobs collected by members. 0 disables.
+    # Granted once every this many FadedLab processing jobs collected by members. 0 disables.
     processing-milestone-jobs: 25
     processing-milestone-xp: 50
   reputation:
@@ -198,10 +198,10 @@ storage:
   sqlite-file: territories.db
   host: localhost
   port: 3306
-  database: drugrun
-  username: drugrun
+  database: fadedrun
+  username: fadedrun
   password: ''
-  table-prefix: drt_
+  table-prefix: ft_
   pool-size: 4
   connection-timeout-ms: 10000
   query-timeout-seconds: 10

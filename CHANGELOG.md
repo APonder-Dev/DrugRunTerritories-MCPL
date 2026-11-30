@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to DrugRunTerritories. Versions follow [Semantic Versioning](https://semver.org).
+All notable changes to FadedTerritories. Versions follow [Semantic Versioning](https://semver.org).
 
 ## [0.1.0-SNAPSHOT] - 2026-11-24
 
@@ -11,7 +11,7 @@ All notable changes to DrugRunTerritories. Versions follow [Semantic Versioning]
   QuickShop listings). Storage migration 8.
 - Street Rep (`reputation` in streets.yml, `/rep`): personal reputation from sales, station jobs, captures, defences,
   vault raids and kills, lost to seizures and deaths, fading weekly. Tiers pay one-time rewards and raise dealer
-  prices (capped at the dealer's buy price). Placeholders `%drugrun_streetrep%` (+ `_raw`, `_tier`, `_next`,
+  prices (capped at the dealer's buy price). Placeholders `%fadedrun_streetrep%` (+ `_raw`, `_tier`, `_next`,
   `_bonus`). Storage migration 7.
 - Raid alerts (`raid-alerts` in streets.yml): online members hear when an explosion breaks blocks in their claim.
 - Hidden stashes (`stashes.yml`, `/stashes`), season founders (`/founders`), Family Wars season end
@@ -35,9 +35,9 @@ First development build.
   `%territory%`, `%random_MIN_MAX%`). Useful for timed clashes that hand out crate keys.
 - `type: VAULT` territories for raids: they may sit inside a district, and with `rewards.escape-seconds` only crew members who
   survive and leave the vault region in time are rewarded.
-- When DrugRunCore is enabled, DrugRunTerritories registers DrugRunCore's `FactionProvider` service. Loot Keys can then
-  skip same-faction and allied kills. DrugRunCore is not a compile-time dependency: its interface is loaded from its own
-  class loader and implemented with a proxy. Lookup failures answer `UNKNOWN`, which DrugRunCore treats as deny. The
+- When FadedCore is enabled, FadedTerritories registers FadedCore's `FactionProvider` service. Loot Keys can then
+  skip same-faction and allied kills. FadedCore is not a compile-time dependency: its interface is loaded from its own
+  class loader and implemented with a proxy. Lookup failures answer `UNKNOWN`, which FadedCore treats as deny. The
   startup line says whether the provider was registered.
 
 ### Fixed (QA pass, 2026-11-27)
@@ -54,30 +54,30 @@ First development build.
 - HikariCP's routine startup and shutdown messages are hidden; the console shows only the plugin's own "Database ready" line.
   Pool warnings and errors still show.
 
-### Added (DrugLab hooks)
-- CROP_GROWTH and PROCESSING_SPEED territory bonuses now apply through DrugLab's new `ModifierProvider` service.
-- Explosion drop modes use DrugLab's new `PlantDestroyEvent`.
+### Added (FadedLab hooks)
+- CROP_GROWTH and PROCESSING_SPEED territory bonuses now apply through FadedLab's new `ModifierProvider` service.
+- Explosion drop modes use FadedLab's new `PlantDestroyEvent`.
 - Faction sale statistics and sale-milestone XP from `ShopTransactionCompleteEvent` (paid sales only); processing statistics and
-  milestone XP from `StationProcessCompleteEvent`. New placeholders `%drugrun_faction_sales%`, `%drugrun_faction_processed%`.
+  milestone XP from `StationProcessCompleteEvent`. New placeholders `%fadedrun_faction_sales%`, `%fadedrun_faction_processed%`.
 - Database migration 2 adds `items_sold`, `sales_value`, `jobs_processed`.
-- These features switch off automatically, with a startup warning, on DrugLab 1.0.0.
+- These features switch off automatically, with a startup warning, on FadedLab 1.0.0.
 
 ### Added
 - Territory capture system: four districts (Docks, Industrial, Greenhouse, Downtown), a six-state capture machine with documented legal transitions, contested PAUSE/DECAY, abandonment decay, challenges and defences, ownership expiry, cooldowns, per-faction limits, capture schedules, AFK/spectator/creative/vanish exclusion, and lag-capped progress.
 - FactionsUUID 4.6.0 adapter (`dev.kitteh.factions`): membership, ranks, land ownership, relations, raid states (grace, shield, peaceful, raidable), build/break/container access, claim blocking inside territories, and disband handling with a missed-disband safety net.
-- Bonus framework with HIGHEST, ADDITIVE and CAPPED_MULTIPLICATIVE stacking and a hard cap; DrugLab dealer sale bonus with a per-transaction cap and a buy-back ceiling.
+- Bonus framework with HIGHEST, ADDITIVE and CAPPED_MULTIPLICATIVE stacking and a hard cap; FadedLab dealer sale bonus with a per-transaction cap and a buy-back ceiling.
 - Downtown income and capture money rewards on an idempotent, claim-first payout ledger with restart recovery (PENDING → UNKNOWN, never retried) and full auditing.
 - Raid coordination: explosion filtering that never adds destruction, arena protection against players, fluids, pistons, fire, entities, dispensers, structure growth and hanging entities, and per-territory PvP denial.
-- DrugLab integration: full-footprint planting checks, growth freezing at claim borders, harvest/fertilizer/station access, explosion drop modes, and production statistics.
-- Loot Key faction policy (`LootKeyFactionPolicy`) for DrugRunCore, registered as a Bukkit service; fail-closed `UNAVAILABLE` outcome.
+- FadedLab integration: full-footprint planting checks, growth freezing at claim borders, harvest/fertilizer/station access, explosion drop modes, and production statistics.
+- Loot Key faction policy (`LootKeyFactionPolicy`) for FadedCore, registered as a Bukkit service; fail-closed `UNAVAILABLE` outcome.
 - Faction progression: XP, reputation, levels unlocking territory slots, capture/defence/raid-victory/harvest/control-time statistics, validated raid victories with a per-pair cooldown, and leaderboards.
-- `/drugrun` command tree with permissions, validation, tab completion and audit logging.
-- BossBars, ActionBars, MiniMessage announcements, sounds and particles; PlaceholderAPI expansion `drugrun`.
-- Built-in stand-ins for DrugRunCore's Files and Databases APIs: atomic YAML files with default merging and backups; HikariCP SQLite/MySQL/MariaDB storage with a bounded executor and versioned migrations.
-- Public `DrugRunTerritoriesApi` service.
+- `/fadedrun` command tree with permissions, validation, tab completion and audit logging.
+- BossBars, ActionBars, MiniMessage announcements, sounds and particles; PlaceholderAPI expansion `fadedrun`.
+- Built-in stand-ins for FadedCore's Files and Databases APIs: atomic YAML files with default merging and backups; HikariCP SQLite/MySQL/MariaDB storage with a bounded executor and versioned migrations.
+- Public `FadedTerritoriesApi` service.
 - Maven build, GitHub Actions CI, and 136 automated tests.
 
 ### Known limitations
-- DrugRunCore is not released; the plugin runs on its own config and storage stand-ins.
-- Growth/processing bonuses and sale/processing statistics need the patched DrugLab (not yet released as a new DrugLab version).
+- FadedCore is not released; the plugin runs on its own config and storage stand-ins.
+- Growth/processing bonuses and sale/processing statistics need the patched FadedLab (not yet released as a new FadedLab version).
 - Not yet run on a live Paper 26.3 server (see `docs/TESTING.md`).

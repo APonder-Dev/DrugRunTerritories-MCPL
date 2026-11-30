@@ -1,4 +1,4 @@
-# Builds DrugRunTerritories against DrugLab and runs the full test suite.
+# Builds FadedTerritories against FadedLab and runs the full test suite.
 name: Build
 
 # Runs on every push to main and on every pull request.
@@ -15,24 +15,24 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # Checks out this repository into its own folder, next to DrugLab.
-      - name: Check out DrugRunTerritories
+      # Checks out this repository into its own folder, next to FadedLab.
+      - name: Check out FadedTerritories
         uses: actions/checkout@v7
         with:
-          path: DrugRunTerritories
+          path: FadedTerritories
 
-      # DrugLab is not published to a Maven repository, so CI builds and installs it first.
-      # DrugLab is private: the DRUGLAB_TOKEN secret must be a token that can read it.
-      # Set the DRUGLAB_REPOSITORY variable (owner/name) if it differs from the default.
-      - name: Check out DrugLab
+      # FadedLab is not published to a Maven repository, so CI builds and installs it first.
+      # FadedLab is private: the FADEDLAB_TOKEN secret must be a token that can read it.
+      # Set the FADEDLAB_REPOSITORY variable (owner/name) if it differs from the default.
+      - name: Check out FadedLab
         uses: actions/checkout@v7
         with:
-          repository: ${{ vars.DRUGLAB_REPOSITORY || 'APonder-Dev/DrugLab-MCPL' }}
-          # Branch or tag of DrugLab to build against. It must contain the integration hooks
-          # (ModifierProvider, PlantDestroyEvent, ...). Set the DRUGLAB_REF variable to override.
-          ref: ${{ vars.DRUGLAB_REF || '' }}
-          path: DrugLab
-          token: ${{ secrets.DRUGLAB_TOKEN || github.token }}
+          repository: ${{ vars.FADEDLAB_REPOSITORY || 'APonder-Dev/FadedLab-MCPL' }}
+          # Branch or tag of FadedLab to build against. It must contain the integration hooks
+          # (ModifierProvider, PlantDestroyEvent, ...). Set the FADEDLAB_REF variable to override.
+          ref: ${{ vars.FADEDLAB_REF || '' }}
+          path: FadedLab
+          token: ${{ secrets.FADEDLAB_TOKEN || github.token }}
 
       # Installs Java 25 (needed for Paper 26.3) and caches downloaded Maven dependencies between runs.
       - name: Set up JDK 25
@@ -44,14 +44,14 @@ jobs:
           # Shows Java compiler errors, warnings and uncaught exceptions as annotations on pull request diffs.
           problem-matcher: true
 
-      # Builds DrugLab and puts it in the local Maven repository so this plugin can compile against it.
-      - name: Install DrugLab locally
-        working-directory: DrugLab
+      # Builds FadedLab and puts it in the local Maven repository so this plugin can compile against it.
+      - name: Install FadedLab locally
+        working-directory: FadedLab
         run: mvn -B -q install -DskipTests
 
       # Compiles the plugin, runs every unit test and builds the shaded JAR.
       - name: Build and test
-        working-directory: DrugRunTerritories
+        working-directory: FadedTerritories
         run: mvn -B clean verify
 
       # Uploads the test results, even when the build fails, so failures can be inspected.
@@ -60,6 +60,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: surefire-reports
-          path: DrugRunTerritories/target/surefire-reports
+          path: FadedTerritories/target/surefire-reports
 
       # The plugin JAR is deliberately not uploaded: this repository is public and builds are not released yet.

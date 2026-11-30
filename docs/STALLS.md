@@ -15,6 +15,6 @@ items are kept for the former renter (`/stall claim`), and the container blocks 
 clean. Other blocks the renter placed stay.
 
 On start, region membership is re-synced with the rentals. A group's `permission` limits who can rent it
-(DrugRun: `drugrun.stalls.highroller` for the high-roller stalls). Stalls need WorldGuard.
+(FadedRun: `fadedrun.stalls.highroller` for the high-roller stalls). Stalls need WorldGuard.
 
 Storage: migration 5 (`stalls`, `stall_returns`).

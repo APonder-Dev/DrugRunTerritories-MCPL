@@ -16,7 +16,7 @@ BUILD SUCCESS
 | Paper API | 26.3.build.249-stable (compile + MockBukkit) |
 | MockBukkit | mockbukkit-v26.3 4.124.0 |
 | FactionsUUID API | 4.6.0 (`dev.kitteh:factions`), interfaces mocked with Mockito |
-| DrugLab | 1.0.0 artifact built from the patched working tree with the extended API (real event, plant and growth-stage classes; static `DrugLabAPI` mocked). DrugLab's own suite: 16 tests, all passing |
+| FadedLab | 1.0.0 artifact built from the patched working tree with the extended API (real event, plant and growth-stage classes; static `FadedLabAPI` mocked). FadedLab's own suite: 16 tests, all passing |
 | JUnit | Jupiter 6.1.3 (required by MockBukkit 4.124; the JUnit 5 Jupiter API) |
 | Mockito | 5.24.0 |
 | SQLite JDBC | 3.53.4.0 (real database files in temp folders) |
@@ -26,18 +26,18 @@ Run it yourself: `mvn verify`. Reports: `target/surefire-reports`.
 
 ## Live Paper 26.3 run (2026-11-25/26)
 
-Paper 26.3 build 259 with FactionsUUID 4.7.2, DrugLab (patched), Vault, WorldGuard 7.0.21 on FAWE, PlaceholderAPI, LuckPerms, EssentialsX and ViaVersion/ViaBackwards. The player tests used a mineflayer bot on a localhost offline-mode copy of the test server.
+Paper 26.3 build 259 with FactionsUUID 4.7.2, FadedLab (patched), Vault, WorldGuard 7.0.21 on FAWE, PlaceholderAPI, LuckPerms, EssentialsX and ViaVersion/ViaBackwards. The player tests used a mineflayer bot on a localhost offline-mode copy of the test server.
 
 | Check | Result |
 |---|---|
 | Plugin startup, both migrations, every integration detected, clean shutdown | pass |
-| `/drugrun` commands, `admin debug`, `admin reload`, `drugrun` PlaceholderAPI expansion | pass |
+| `/fadedrun` commands, `admin debug`, `admin reload`, `fadedrun` PlaceholderAPI expansion | pass |
 | TNT next to an arena block (control block outside destroyed) | pass, arena block and floor intact |
 | Falling sand into the arena (control lands outside) | pass, blocked |
 | Water flowing from outside into the arena (3 sources, bot nearby so chunks tick) | pass, flowed outside, kept out, every flow into the arena logged as cancelled |
 | Bot pours a water bucket inside the arena / outside | pass, refused / placed |
 | Bot mines a block inside the arena / outside | pass, kept / broken |
-| DrugLab `/druglab selftest` with DrugRunTerritories listening | pass, 92/92 |
+| FadedLab `/fadedlab selftest` with FadedTerritories listening | pass, 92/92 |
 
 Water does not tick in force-loaded chunks without a player, so console-only water tests are not meaningful.
 
@@ -72,7 +72,7 @@ Water does not tick in force-loaded chunks without a player, so console-only wat
 | 4 | Enemy restrictions | ✅ | `FactionsUuidProviderTest.relations`, `FactionKillPolicyTest.enemy` |
 | 5 | Wilderness | ✅ | `FactionsUuidProviderTest.ownership`, `FactionKillPolicyTest.wilderness`, `RaidPolicyTest` |
 | 6 | Faction disbanding | ✅ | `FactionChangeListenerTest.disband`, `TerritoryServiceTest.disband` |
-| 7 | Claim ownership changes | ✅ | `FactionChangeListenerTest.claimsInsideTerritoriesBlocked`, `DrugLabIntegrationTest.growthAfterClaimChange` |
+| 7 | Claim ownership changes | ✅ | `FactionChangeListenerTest.claimsInsideTerritoriesBlocked`, `FadedLabIntegrationTest.growthAfterClaimChange` |
 | 8 | DTR vulnerability | ✅ | `FactionsUuidProviderTest.raidStates` |
 | 9 | Shields | ✅ | `FactionsUuidProviderTest.raidStates` |
 | 10 | Grace | ✅ | `FactionsUuidProviderTest.raidStates` |
@@ -91,59 +91,59 @@ Water does not tick in force-loaded chunks without a player, so console-only wat
 | 23 | Restart persistence | ✅ | `StorageTest.territoryRoundTrip`, `TerritoryServiceTest.restartDuringCapture` |
 | 24 | Disband during ownership | ✅ | `CaptureEngineTest.disbandRevokes`, `TerritoryServiceTest.disband` |
 | 25 | Recovery after database failure | ✅ | `TerritoryServiceTest.databaseFailure` |
-| 26 | TNT vs protected claims | ✅ | `ProtectionListenerTest.ordinaryClaimBlocks`, `drugLabCrops` |
+| 26 | TNT vs protected claims | ✅ | `ProtectionListenerTest.ordinaryClaimBlocks`, `fadedLabCrops` |
 | 27 | TNT vs vulnerable claims | ✅ | same |
-| 28 | TNT vs shielded claims | ✅ | `ProtectionListenerTest.drugLabCrops`, `RaidPolicyTest` |
+| 28 | TNT vs shielded claims | ✅ | `ProtectionListenerTest.fadedLabCrops`, `RaidPolicyTest` |
 | 29 | TNT across claim borders | ✅ | `ProtectionListenerTest.acrossBorder`, `plantUsesBase` |
 | 30 | TNT vs arenas | ✅ | `ProtectionListenerTest.arenaExplosion` |
 | 31 | Indirect block changes | ◐ | Fluids and pistons unit tested; water, falling blocks and TNT verified live on Paper 26.3. Fire, dispensers and tree growth not tested |
-| 32 | Protected DrugLab crops | ✅ | `ProtectionListenerTest.drugLabCrops` |
-| 33 | Vulnerable DrugLab crops | ✅ | same |
-| 34 | Protected stations | ✅ | `ProtectionListenerTest.stationsAndFailClosed`, `DrugLabIntegrationTest.stationAccess` |
+| 32 | Protected FadedLab crops | ✅ | `ProtectionListenerTest.fadedLabCrops` |
+| 33 | Vulnerable FadedLab crops | ✅ | same |
+| 34 | Protected stations | ✅ | `ProtectionListenerTest.stationsAndFailClosed`, `FadedLabIntegrationTest.stationAccess` |
 | 35 | Unprotected stations | ✅ | same |
-| 36 | Authorized planting | ✅ | `DrugLabIntegrationTest.authorizedPlanting` |
-| 37 | Unauthorized planting | ✅ | `DrugLabIntegrationTest.unauthorizedPlanting` |
-| 38 | Multi-block across a border | ✅ | `DrugLabIntegrationTest.footprintCrossesBorder` |
-| 39 | Growth after claim change | ✅ | `DrugLabIntegrationTest.growthAfterClaimChange` |
-| 40 | Authorized harvesting | ✅ | `DrugLabIntegrationTest.harvesting` |
+| 36 | Authorized planting | ✅ | `FadedLabIntegrationTest.authorizedPlanting` |
+| 37 | Unauthorized planting | ✅ | `FadedLabIntegrationTest.unauthorizedPlanting` |
+| 38 | Multi-block across a border | ✅ | `FadedLabIntegrationTest.footprintCrossesBorder` |
+| 39 | Growth after claim change | ✅ | `FadedLabIntegrationTest.growthAfterClaimChange` |
+| 40 | Authorized harvesting | ✅ | `FadedLabIntegrationTest.harvesting` |
 | 41 | Unauthorized harvesting | ✅ | same |
-| 42 | Fertilizer permission | ✅ | `DrugLabIntegrationTest.fertilizer` |
-| 43 | Dealer bonus eligibility | ✅ | `DrugLabIntegrationTest.dealerBonus`, `bonusFailsClosed` |
-| 44 | Quality pricing preserved | ✅ | `dealerBonus` (bonus multiplies DrugLab's finished price) |
+| 42 | Fertilizer permission | ✅ | `FadedLabIntegrationTest.fertilizer` |
+| 43 | Dealer bonus eligibility | ✅ | `FadedLabIntegrationTest.dealerBonus`, `bonusFailsClosed` |
+| 44 | Quality pricing preserved | ✅ | `dealerBonus` (bonus multiplies FadedLab's finished price) |
 | 45 | Market demand preserved | ✅ | same |
-| 46 | Failed transaction gives nothing | ✅ | `DrugLabIntegrationTest.cancelledTransaction` |
-| 47 | Processing bonus eligibility | ✅ | `DrugLabIntegrationTest.modifierProvider`; DrugLab-side capping in DrugLab `ApiHookTest` |
-| 48 | Station transaction recovery | ⏭ | Station jobs and outputs are DrugLab's. DrugRunTerritories doesn't touch them |
-| 49 | Faction production statistics | ✅ | `DrugLabIntegrationTest.productionStats`, `ProgressionServiceTest.harvestMilestone` |
-| 50 | Drug-sale progression | ✅ | `DrugLabIntegrationTest.saleStatistics`, `ProgressionServiceTest.saleMilestones` |
+| 46 | Failed transaction gives nothing | ✅ | `FadedLabIntegrationTest.cancelledTransaction` |
+| 47 | Processing bonus eligibility | ✅ | `FadedLabIntegrationTest.modifierProvider`; FadedLab-side capping in FadedLab `ApiHookTest` |
+| 48 | Station transaction recovery | ⏭ | Station jobs and outputs are FadedLab's. FadedTerritories doesn't touch them |
+| 49 | Faction production statistics | ✅ | `FadedLabIntegrationTest.productionStats`, `ProgressionServiceTest.harvestMilestone` |
+| 50 | Dealer-sale progression | ✅ | `FadedLabIntegrationTest.saleStatistics`, `ProgressionServiceTest.saleMilestones` |
 | 51 | Enemy kill eligible | ✅ | `FactionKillPolicyTest.enemy` |
 | 52 | Same-faction denied | ✅ | `FactionKillPolicyTest.sameFaction` |
 | 53 | Allied denied | ✅ | `FactionKillPolicyTest.allied` |
 | 54 | Safezone denied | ✅ | `FactionKillPolicyTest.safezone` |
 | 55 | Wilderness PvP eligible | ✅ | `FactionKillPolicyTest.wilderness` |
 | 56 | Policy service unavailable | ✅ | `FactionKillPolicyTest.unavailable` |
-| 57 | Generation delegated to DrugRunCore | ◐ | `ArchitectureTest.noLootKeyDuplication` proves no generation code here. DrugRunCore itself does not exist yet |
+| 57 | Generation delegated to FadedCore | ◐ | `ArchitectureTest.noLootKeyDuplication` proves no generation code here. FadedCore itself does not exist yet |
 | 58 | No duplicate Loot Key implementation | ✅ | `ArchitectureTest.noLootKeyDuplication` |
-| 59 | Consumption stays in DrugRunCore | ◐ | as 57 |
-| 60 | Key disintegration after final use | ⏭ | DrugRunCore functionality; DrugRunCore not built |
+| 59 | Consumption stays in FadedCore | ◐ | as 57 |
+| 60 | Key disintegration after final use | ⏭ | FadedCore functionality; FadedCore not built |
 | 61 | Database migration | ✅ | `StorageTest.migrations`, `newerSchemaRefused`, `upgradeFromV1` |
 | 62 | Database connection failure | ✅ | `StorageTest.connectionFailure`, `TerritoryServiceTest.databaseFailure` |
 | 63 | Concurrent reward processing | ✅ | `StorageTest.payoutIdempotency`, `concurrentProgress` |
 | 64 | Restart during capture | ✅ | `TerritoryServiceTest.restartDuringCapture` |
 | 65 | Restart during payout | ✅ | `IncomeServiceTest.crashDuringPayout`, `restartSafety` |
 | 66 | Many territories | ✅ | `TerritoryDefinitionTest.manyTerritories`, `LoadTest` |
-| 67 | Many active crops | ⏭ | Needs a running DrugLab with real plants |
+| 67 | Many active crops | ⏭ | Needs a running FadedLab with real plants |
 | 68 | High player concurrency | ◐ | `LoadTest` simulates 200 contested zones. No live players |
 | 69 | Plugin disable and reload | ◐ | `StorageTest.closeRejects` only. The full lifecycle needs a live server |
-| 70 | Integration missing or disabled | ✅ | `FactionsUuidProviderTest.unavailable`, `TerritoryServiceTest.factionsUnavailable`, `ArchitectureTest.drugLabIsolated` |
+| 70 | Integration missing or disabled | ✅ | `FactionsUuidProviderTest.unavailable`, `TerritoryServiceTest.factionsUnavailable`, `ArchitectureTest.fadedLabIsolated` |
 
 Extra coverage: settings validation (`SettingsLoaderTest`), atomic config files (`LocalConfigFilesTest`), income caps, splits and expiry (`IncomeServiceTest`), progression levels and raid-victory cooldown (`ProgressionServiceTest`), schedules, overlap detection and registry bounds (`TerritoryDefinitionTest`), no NMS, reflection or TODOs (`ArchitectureTest`).
 
 ## Recommended live checks before launch
 
-1. Start Paper 26.3 with FactionsUUID 4.6+, DrugLab, Vault and an economy, and PlaceholderAPI. Confirm the startup line lists every integration as on.
+1. Start Paper 26.3 with FactionsUUID 4.6+, FadedLab, Vault and an economy, and PlaceholderAPI. Confirm the startup line lists every integration as on.
 2. Two factions: capture, contest, challenge, defend; watch BossBars and announcements.
-3. TNT cannon into a raidable claim with DrugLab crops; repeat with a shield active.
-4. Downtown income across a restart; then `/drugrun admin economy audit all`.
-5. `/papi parse me %drugrun_territory_docks_owner%`.
+3. TNT cannon into a raidable claim with FadedLab crops; repeat with a shield active.
+4. Downtown income across a restart; then `/fadedrun admin economy audit all`.
+5. `/papi parse me %fadedrun_territory_docks_owner%`.
 6. Spark profile during a busy capture.

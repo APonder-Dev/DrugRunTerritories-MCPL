@@ -1,4 +1,4 @@
-# DrugRun streets features: bounties and the daily login streak.
+# FadedRun streets features: bounties and the daily login streak.
 bounties:
   enabled: true
   minimum: 1000            # smallest bounty a player can place
@@ -22,7 +22,7 @@ claim-flight:
   worlds: []                # empty = every world
 founders:
   # /founders start opens the window (do it at launch). Everyone who joins in the next window-days days gets these
-  # console commands once; players with drugrun.founder are skipped.
+  # console commands once; players with fadedrun.founder are skipped.
   enabled: false
   window-days: 14
   grant: []

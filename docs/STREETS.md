@@ -1,6 +1,6 @@
 # Streets: bounties and daily streaks
 
-Configured in `streets.yml` (created with defaults on first start, reloaded with `/drugrun admin reload`).
+Configured in `streets.yml` (created with defaults on first start, reloaded with `/fadedrun admin reload`).
 
 ## Bounties
 - `/bounty set <player> <amount>` puts money on a player's head. `bounties.tax` (default 10%) is taken off the top as a
@@ -18,14 +18,14 @@ Configured in `streets.yml` (created with defaults on first start, reloaded with
 ## Claim-only flight
 
 With `claim-flight.enabled: true` in `streets.yml`, survival players can only fly in land owned by their own faction.
-It works with any flight plugin. DrugRun uses TempFly fly time, because TempFly's own FactionsUUID hook doesn't
+It works with any flight plugin. FadedRun uses TempFly fly time, because TempFly's own FactionsUUID hook doesn't
 support FactionsUUID 4.7.2.
 
 - Leaving your land switches flight off. You take no fall damage from that drop.
 - Turning flight on outside your land is refused.
 - `allow-allies: true` also allows allied factions' land.
 - `worlds` limits the lock to some worlds (empty means every world).
-- Creative and spectator players, and anyone with `drugrun.fly.bypass` (staff), are never affected.
+- Creative and spectator players, and anyone with `fadedrun.fly.bypass` (staff), are never affected.
 
 ## Hidden stashes (stashes.yml, /stashes)
 
@@ -37,13 +37,13 @@ support FactionsUUID 4.7.2.
   - Every `milestone-every` finds runs `rewards.milestone`.
   - Finding all of them runs `rewards.complete`.
 - **Command:** `/stashes` shows progress per area.
-- **Placeholders:** `%drugrun_stashes_found%` and `%drugrun_stashes_total%`.
+- **Placeholders:** `%fadedrun_stashes_found%` and `%fadedrun_stashes_total%`.
 - **Storage:** migration 6 (`stash_finds`).
 
 ## Season founders (streets.yml founders, /founders)
 
-- `/founders start` (`drugrun.founders.admin`) opens a `window-days` window. Run it at launch.
-- Everyone who joins during the window gets the `grant` console commands once. Players with `drugrun.founder` are skipped.
+- `/founders start` (`fadedrun.founders.admin`) opens a `window-days` window. Run it at launch.
+- Everyone who joins during the window gets the `grant` console commands once. Players with `fadedrun.founder` are skipped.
 - `/founders status` shows the window; `/founders stop` closes it.
 - The start time is stored, so restarts keep the window.
 
@@ -60,7 +60,7 @@ A personal reputation for the street game, separate from faction reputation.
 - **Tiers:** each tier's `commands` run once, the first time a player reaches it (stored as `best_tier`, so dropping
   and climbing back doesn't pay twice). `sell-bonus` raises dealer prices, never above the dealer's own buy price.
   Tiers with `broadcast: true` announce the player.
-- **Placeholders:** `%drugrun_streetrep%`, `_raw` (for leaderboards), `_tier`, `_next` (rep to the next
+- **Placeholders:** `%fadedrun_streetrep%`, `_raw` (for leaderboards), `_tier`, `_next` (rep to the next
   tier), `_bonus` (sell bonus %).
 - Only online players gain or lose rep. Data is in the `street_rep` table (migration 7).
 

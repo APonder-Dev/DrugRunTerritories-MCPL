@@ -140,7 +140,7 @@ milestones:
       - "eco give %player% 25000"
   harvest_500:
     name: "<green>500 herbs harvested</green> <dark_gray>- Farmer tag</dark_gray>"
-    source: "placeholder:druglab_stat_harvested"
+    source: "placeholder:fadedlab_stat_harvested"
     value: 500
     commands:
       - "lp user %player% permission set deluxetags.tag.Farmer_1 true"
@@ -157,7 +157,7 @@ milestones:
       - "eco give %player% 50000"
   harvest_5000:
     name: "<dark_green>5,000 herbs harvested</dark_green> <dark_gray>- HotnSpicy tag</dark_gray>"
-    source: "placeholder:druglab_stat_harvested"
+    source: "placeholder:fadedlab_stat_harvested"
     value: 5000
     commands:
       - "lp user %player% permission set deluxetags.tag.HotnSpicy_1 true"
@@ -174,7 +174,7 @@ milestones:
       - "eco give %player% 50000"
   sold_2500:
     name: "<green>2,500 items sold to dealers</green> <dark_gray>- Boosted tag</dark_gray>"
-    source: "placeholder:druglab_stat_sold"
+    source: "placeholder:fadedlab_stat_sold"
     value: 2500
     commands:
       - "lp user %player% permission set deluxetags.tag.Boosted_1 true"
@@ -191,7 +191,7 @@ milestones:
       - "eco give %player% 50000"
   smuggled_25:
     name: "<gold>25 smuggling runs</gold> <dark_gray>- Gopnik tag</dark_gray>"
-    source: "placeholder:druglab_stat_smuggled"
+    source: "placeholder:fadedlab_stat_smuggled"
     value: 25
     commands:
       - "lp user %player% permission set deluxetags.tag.Gopnik_1 true"
@@ -208,7 +208,7 @@ milestones:
       - "eco give %player% 12500"
   deaddrops_10:
     name: "<yellow>10 dead drops collected</yellow> <dark_gray>- Kappa tag</dark_gray>"
-    source: "placeholder:druglab_stat_dead_drops"
+    source: "placeholder:fadedlab_stat_dead_drops"
     value: 10
     commands:
       - "lp user %player% permission set deluxetags.tag.Kappa_1 true"
@@ -225,7 +225,7 @@ milestones:
       - "eco give %player% 7500"
   arrests_50:
     name: "<blue>50 arrests as a Warden</blue> <dark_gray>- Mighty tag</dark_gray>"
-    source: "placeholder:druglab_stat_arrests"
+    source: "placeholder:fadedlab_stat_arrests"
     value: 50
     commands:
       - "lp user %player% permission set deluxetags.tag.Mighty_1 true"
@@ -242,7 +242,7 @@ milestones:
       - "eco give %player% 17500"
   stashes_25:
     name: "<white>25 hidden stashes found</white> <dark_gray>- Hacker tag</dark_gray>"
-    source: "placeholder:drugrun_stashes_found"
+    source: "placeholder:fadedrun_stashes_found"
     value: 25
     commands:
       - "lp user %player% permission set deluxetags.tag.Hacker_1 true"
@@ -259,7 +259,7 @@ milestones:
       - "eco give %player% 12500"
   rep_100:
     name: "<white>100 Street Rep</white> <dark_gray>- EZ tag</dark_gray>"
-    source: "placeholder:drugrun_streetrep_raw"
+    source: "placeholder:fadedrun_streetrep_raw"
     value: 100
     commands:
       - "lp user %player% permission set deluxetags.tag.EZ_1 true"
@@ -276,7 +276,7 @@ milestones:
       - "eco give %player% 25000"
   mastery_5:
     name: "<light_purple>Lab Mastery level 3 (Refiner)</light_purple> <dark_gray>- Fabulous tag</dark_gray>"
-    source: "placeholder:druglab_mastery_level"
+    source: "placeholder:fadedlab_mastery_level"
     value: 3
     commands:
       - "lp user %player% permission set deluxetags.tag.Fabulous_1 true"

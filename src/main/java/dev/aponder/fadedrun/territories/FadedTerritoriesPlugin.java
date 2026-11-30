@@ -1,0 +1,626 @@
+/*
+ * FadedTerritories - Copyright (c) Anthony Ponder / APonder.dev
+ */
+package dev.aponder.fadedrun.territories;
+
+import dev.aponder.fadedrun.territories.api.ApiImpl;
+import dev.aponder.fadedrun.territories.api.FadedTerritoriesApi;
+import dev.aponder.fadedrun.territories.api.LootKeyFactionPolicy;
+import dev.aponder.fadedrun.territories.audit.AuditLog;
+import dev.aponder.fadedrun.territories.bonus.BonusType;
+import dev.aponder.fadedrun.territories.command.FadedRunCommand;
+import dev.aponder.fadedrun.territories.config.ConfigFiles;
+import dev.aponder.fadedrun.territories.config.LocalConfigFiles;
+import dev.aponder.fadedrun.territories.config.Settings;
+import dev.aponder.fadedrun.territories.config.SettingsLoader;
+import dev.aponder.fadedrun.territories.core.CoreFactionBridge;
+import dev.aponder.fadedrun.territories.fadedlab.FadedLabIntegration;
+import dev.aponder.fadedrun.territories.economy.EconomyGateway;
+import dev.aponder.fadedrun.territories.economy.IncomeService;
+import dev.aponder.fadedrun.territories.economy.PayoutRepository;
+import dev.aponder.fadedrun.territories.economy.VaultEconomyGateway;
+import dev.aponder.fadedrun.territories.faction.FactionChangeListener;
+import dev.aponder.fadedrun.territories.faction.FactionProvider;
+import dev.aponder.fadedrun.territories.faction.FactionsUuidProvider;
+import dev.aponder.fadedrun.territories.hook.TerritoryPlaceholders;
+import dev.aponder.fadedrun.territories.hook.WorldGuardHook;
+import dev.aponder.fadedrun.territories.lootkey.FactionKillPolicy;
+import dev.aponder.fadedrun.territories.progression.CaptureRewardListener;
+import dev.aponder.fadedrun.territories.progression.ProgressionRepository;
+import dev.aponder.fadedrun.territories.progression.ProgressionService;
+import dev.aponder.fadedrun.territories.progression.RewardCommandListener;
+import dev.aponder.fadedrun.territories.raid.ArenaProtectionListener;
+import dev.aponder.fadedrun.territories.raid.FadedLabBlocks;
+import dev.aponder.fadedrun.territories.raid.ExplosionListener;
+import dev.aponder.fadedrun.territories.raid.RaidVictoryListener;
+import dev.aponder.fadedrun.territories.storage.DataStore;
+import dev.aponder.fadedrun.territories.storage.HikariDataStore;
+import dev.aponder.fadedrun.territories.storage.Migrations;
+import dev.aponder.fadedrun.territories.territory.AfkTracker;
+import dev.aponder.fadedrun.territories.territory.BukkitParticipantSource;
+import dev.aponder.fadedrun.territories.territory.TerritoryDefinition;
+import dev.aponder.fadedrun.territories.territory.TerritoryDefinitionCodec;
+import dev.aponder.fadedrun.territories.territory.TerritoryEditor;
+import dev.aponder.fadedrun.territories.territory.TerritoryRegistry;
+import dev.aponder.fadedrun.territories.territory.TerritoryRepository;
+import dev.aponder.fadedrun.territories.territory.TerritoryService;
+import dev.aponder.fadedrun.territories.ui.Announcer;
+import dev.aponder.fadedrun.territories.ui.CaptureDisplay;
+import dev.aponder.fadedrun.territories.ui.FactionNames;
+import dev.aponder.fadedrun.territories.ui.Messages;
+import java.io.IOException;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BiPredicate;
+import java.util.logging.Level;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.ServicePriority;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
+
+/**
+ * FadedTerritories plugin entry point. Wires the services together; gameplay logic lives in the
+ * feature packages.
+ *
+ * <p>Startup reads stored state synchronously, before the server starts ticking, so territories
+ * are never evaluated with missing data. After startup every database call is asynchronous.
+ */
+public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener {
+
+    private static final long STARTUP_DB_TIMEOUT_SECONDS = 30;
+
+    private ConfigFiles files;
+    private volatile Settings settings;
+    private DataStore dataStore;
+    private FactionProvider factions;
+    private Messages messages;
+    private volatile dev.aponder.fadedrun.territories.streets.StreetsSettings streets;
+    private volatile dev.aponder.fadedrun.territories.families.FamilySettings familySettings;
+    private volatile dev.aponder.fadedrun.territories.streets.ClaimFlightLock.Settings flightSettings;
+    private dev.aponder.fadedrun.territories.families.FamilyService families;
+    private volatile dev.aponder.fadedrun.territories.stalls.StallSettings stallSettings;
+    private dev.aponder.fadedrun.territories.stalls.StallService stalls;
+    private volatile dev.aponder.fadedrun.territories.fund.SeasonFund.Settings fundSettings;
+    private volatile dev.aponder.fadedrun.territories.streets.StashHunt.Settings stashSettings;
+    private volatile dev.aponder.fadedrun.territories.streets.FoundersService.Settings founderSettings;
+    private dev.aponder.fadedrun.territories.streets.StashHunt stashHunt;
+    private dev.aponder.fadedrun.territories.streets.StreetRep streetRep;
+    private volatile dev.aponder.fadedrun.territories.streets.StreetRep.Settings repSettings;
+    private volatile dev.aponder.fadedrun.territories.raid.RaidAlerts.Settings raidAlertSettings;
+    private volatile dev.aponder.fadedrun.territories.season.TurfWars.Settings turfSettings;
+    private volatile dev.aponder.fadedrun.territories.season.Contracts.Settings contractSettings;
+    private volatile dev.aponder.fadedrun.territories.season.Milestones.Settings milestoneSettings;
+    private volatile dev.aponder.fadedrun.territories.season.FactionBoosts.Settings boostSettings;
+    private volatile dev.aponder.fadedrun.territories.stalls.MarketBoard.Settings marketSettings;
+    private dev.aponder.fadedrun.territories.season.TurfWars turfWars;
+    private dev.aponder.fadedrun.territories.season.Contracts contracts;
+    private dev.aponder.fadedrun.territories.season.Milestones milestones;
+    private TerritoryService territories;
+    private ProgressionService progression;
+    private IncomeService income;
+    private PayoutRepository payouts;
+    private CaptureDisplay display;
+    private AfkTracker afk;
+    private EconomyGateway economy = EconomyGateway.NONE;
+    private volatile FadedLabBlocks fadedLabBlocks = FadedLabBlocks.NONE;
+    private boolean fadedLabActive;
+    private boolean worldGuardActive;
+    private boolean placeholdersActive;
+    private final List<BukkitTask> tasks = new ArrayList<>();
+    private final Executor mainThread = task -> {
+        if (isEnabled()) {
+            Bukkit.getScheduler().runTask(this, task);
+        }
+    };
+
+    @Override
+    public void onEnable() {
+        try {
+            start();
+        } catch (StartupException e) {
+            getLogger().severe("FadedTerritories cannot start: " + e.getMessage());
+            for (String detail : e.details) {
+                getLogger().severe(" - " + detail);
+            }
+            shutdownStorage();
+            getServer().getPluginManager().disablePlugin(this);
+        } catch (RuntimeException e) {
+            getLogger().log(Level.SEVERE, "FadedTerritories failed to start", e);
+            shutdownStorage();
+            getServer().getPluginManager().disablePlugin(this);
+        }
+    }
+
+    private void start() {
+        files = new LocalConfigFiles(getDataFolder().toPath(), this::getResource, getLogger());
+
+        // 1. Configuration.
+        Settings loaded = loadSettings();
+        settings = loaded;
+        messages = new Messages();
+        messages.load(loadYaml("messages.yml", true));
+        List<TerritoryDefinition> definitions = loadDefinitions();
+
+        // 2. Required plugins.
+        Plugin fuuid = getServer().getPluginManager().getPlugin("FactionsUUID");
+        if (fuuid == null || !fuuid.isEnabled()) {
+            throw new StartupException("FactionsUUID is required and is not enabled");
+        }
+        Plugin core = getServer().getPluginManager().getPlugin("FadedCore");
+        boolean coreActive = core != null && core.isEnabled();
+        if (loaded.integrations().fadedCoreRequired() && !coreActive) {
+            throw new StartupException("integrations.fadedcore.required is true but FadedCore is not enabled");
+        }
+        checkFadedLabRequirement(loaded, definitions);
+
+        // 3. Storage.
+        dataStore = new HikariDataStore(loaded.storage(), getDataFolder().toPath(), loaded.performance().asyncThreads(),
+                loaded.performance().asyncQueueSize(), getLogger());
+        int schema = await(dataStore.transaction(c -> Migrations.migrate(c, dataStore, getLogger())), "database migration");
+        getLogger().info("Database ready (" + loaded.storage() + ", schema " + schema + ")");
+
+        // 4. Services.
+        factions = new FactionsUuidProvider(fuuid::isEnabled);
+        FactionNames names = new FactionNames(factions);
+        ProgressionRepository progressionRepo = new ProgressionRepository(dataStore);
+        progression = new ProgressionService(progressionRepo, loaded.progression(), loaded.capture().maximumPerFaction(), getLogger());
+        progression.enableBatching();
+        long raidWindow = System.currentTimeMillis() - loaded.progression().raidVictoryCooldown().toMillis();
+        progression.load(await(progressionRepo.loadAll(), "progression"), await(progressionRepo.raidVictoriesSince(raidWindow), "raid history"));
+
+        afk = new AfkTracker();
+        TerritoryRepository territoryRepo = new TerritoryRepository(dataStore);
+        territories = new TerritoryService(loaded, new TerritoryRegistry(definitions), territoryRepo, factions, progression,
+                new BukkitParticipantSource(factions, afk, () -> settings.capture()), mainThread, System::currentTimeMillis,
+                LocalTime::now, getLogger());
+        territories.initialize(await(territoryRepo.loadAll(), "territory state"));
+
+        AuditLog audit = new AuditLog(dataStore, getLogger());
+        payouts = new PayoutRepository(dataStore);
+        int interrupted = await(payouts.markPendingUnknown(), "payout recovery");
+        if (interrupted > 0) {
+            getLogger().warning(interrupted + " payout(s) were interrupted by the last shutdown and are marked UNKNOWN."
+                    + " They will not be retried. Review them with /fadedrun admin economy audit unknown");
+            audit.record("SYSTEM", "economy.recovery", null, interrupted + " pending payout(s) marked UNKNOWN");
+        }
+        economy = hookEconomy(loaded);
+        income = new IncomeService(territories, factions, progression, payouts, audit, economy, loaded.income(), mainThread,
+                System::currentTimeMillis, getLogger());
+        income.initialize(await(payouts.claimedPeriods(), "payout ledger"));
+        territories.addOwnershipEndListener(income::ownershipEnded);
+
+        // 5. Listeners.
+        territories.addListener(new CaptureRewardListener(progression, income, territoryRepo, System::currentTimeMillis, getLogger()));
+        territories.addListener(new Announcer(messages, names, () -> settings, getLogger()));
+        RewardCommandListener rewardCommands = new RewardCommandListener(this, factions, () -> messages, getLogger());
+        territories.addListener(rewardCommands);
+        var pm = getServer().getPluginManager();
+        pm.registerEvents(this, this);
+        pm.registerEvents(rewardCommands, this);
+        pm.registerEvents(new ExplosionListener(territories::registry, () -> settings, factions, () -> fadedLabBlocks), this);
+        pm.registerEvents(new ArenaProtectionListener(territories::registry, () -> settings, getLogger()), this);
+        pm.registerEvents(new FactionChangeListener(territories, id -> getLogger().info("Faction " + id
+                + " disbanded; its territories were released.")), this);
+        pm.registerEvents(new RaidVictoryListener(this, factions, progression, () -> settings, messages, System::currentTimeMillis), this);
+
+        BiPredicate<Player, Location> worldGuardBuild = (p, l) -> true;
+        Plugin wg = pm.getPlugin("WorldGuard");
+        if (loaded.integrations().worldGuard() && loaded.protection().respectWorldGuard() && wg != null && wg.isEnabled()) {
+            WorldGuardHook hook = new WorldGuardHook();
+            worldGuardBuild = hook::canBuild;
+            worldGuardActive = true;
+        }
+        if (loaded.integrations().fadedLabEnabled() && FadedLabIntegration.present()) {
+            fadedLabBlocks = FadedLabIntegration.register(this, factions, territories, () -> settings, territories::registry, messages,
+                    progression, getLogger(), worldGuardBuild);
+            fadedLabActive = true;
+        }
+
+        // 6. Public API for FadedCore and other plugins.
+        FactionKillPolicy policy = new FactionKillPolicy(factions, () -> settings.killPolicy(), territories::registry);
+        getServer().getServicesManager().register(LootKeyFactionPolicy.class, policy, this, ServicePriority.Normal);
+        streets = dev.aponder.fadedrun.territories.streets.StreetsSettings.from(loadYaml("streets.yml", true));
+        dev.aponder.fadedrun.territories.streets.BountyService bountyService = new dev.aponder.fadedrun.territories.streets.BountyService(
+                dataStore, () -> economy, () -> streets, policy, messages, mainThread, getLogger());
+        bountyService.load();
+        if (streets.bountiesEnabled()) {
+            pm.registerEvents(bountyService, this);
+            registerCommand("bounty", "Put money on a player's head", List.of("bounties"), bountyService);
+        }
+        dev.aponder.fadedrun.territories.streets.DailyStreakService dailyStreaks = new dev.aponder.fadedrun.territories.streets.DailyStreakService(dataStore, () -> streets, messages, mainThread, getLogger());
+        pm.registerEvents(dailyStreaks, this);
+        flightSettings = flightSettings(loadYaml("streets.yml", true));
+        pm.registerEvents(new dev.aponder.fadedrun.territories.streets.ClaimFlightLock(factions, () -> flightSettings, () -> messages), this);
+        familySettings = dev.aponder.fadedrun.territories.families.FamilySettings.from(loadYaml("families.yml", true));
+        families = new dev.aponder.fadedrun.territories.families.FamilyService(dataStore, () -> familySettings, factions, policy,
+                messages, mainThread, getLogger());
+        families.load();
+        pm.registerEvents(families, this);
+        territories.addListener(families);
+        registerCommand("family", "Family Wars: join a story family and fight for it", List.of("families", "fw"), families);
+        if (fadedLabActive && FadedLabIntegration.hasExtendedApi()) {
+            FadedLabIntegration.setFamilies(families);
+        }
+        stallSettings = dev.aponder.fadedrun.territories.stalls.StallSettings.from(loadYaml("stalls.yml", true));
+        if (worldGuardActive) {
+            stalls = new dev.aponder.fadedrun.territories.stalls.StallService(dataStore, () -> stallSettings, () -> economy, messages,
+                    mainThread, getLogger());
+            stalls.load();
+            pm.registerEvents(stalls, this);
+            registerCommand("stall", "Rent a shop stall", List.of("stalls"), stalls);
+            marketSettings = dev.aponder.fadedrun.territories.stalls.MarketBoard.Settings.from(loadYaml("stalls.yml", true));
+            dev.aponder.fadedrun.territories.stalls.MarketBoard market = new dev.aponder.fadedrun.territories.stalls.MarketBoard(
+                    dataStore, () -> marketSettings, stalls, () -> economy, messages, mainThread, getLogger());
+            market.load();
+            registerCommand("market", "Featured stalls and the cheapest player shops", List.of("markets"), market);
+            TerritoryPlaceholders.hookMarket(market, stalls);
+        }
+        fundSettings = dev.aponder.fadedrun.territories.fund.SeasonFund.Settings.from(loadYaml("fund.yml", true));
+        dev.aponder.fadedrun.territories.fund.SeasonFund fund = new dev.aponder.fadedrun.territories.fund.SeasonFund(dataStore,
+                () -> fundSettings, () -> economy, messages, mainThread, getLogger());
+        fund.load();
+        registerCommand("fund", "The Season Fund: a server-wide goal", List.of("seasonfund"), fund);
+        TerritoryPlaceholders.hookFund(fund);
+        stashSettings = dev.aponder.fadedrun.territories.streets.StashHunt.Settings.from(loadYaml("stashes.yml", true));
+        stashHunt = new dev.aponder.fadedrun.territories.streets.StashHunt(dataStore, () -> stashSettings, messages, mainThread, getLogger());
+        pm.registerEvents(stashHunt, this);
+        stashHunt.loadOnline();
+        registerCommand("stashes", "Hidden stashes you have found", List.of("stash"), stashHunt);
+        raidAlertSettings = dev.aponder.fadedrun.territories.raid.RaidAlerts.Settings.from(loadYaml("streets.yml", true));
+        pm.registerEvents(new dev.aponder.fadedrun.territories.raid.RaidAlerts(factions, () -> raidAlertSettings, () -> messages), this);
+        repSettings = dev.aponder.fadedrun.territories.streets.StreetRep.Settings.from(loadYaml("streets.yml", true));
+        streetRep = new dev.aponder.fadedrun.territories.streets.StreetRep(dataStore, () -> repSettings, factions, messages, mainThread, getLogger());
+        pm.registerEvents(streetRep, this);
+        territories.addListener(streetRep);
+        streetRep.loadOnline();
+        registerCommand("rep", "Your Street Rep", List.of("streetrep", "reputation"), streetRep);
+        if (fadedLabActive && FadedLabIntegration.hasExtendedApi()) {
+            FadedLabIntegration.setStreetRep(this, streetRep);
+        }
+        TerritoryPlaceholders.hookRep(streetRep);
+        turfSettings = dev.aponder.fadedrun.territories.season.TurfWars.Settings.from(loadYaml("turfwars.yml", true));
+        turfWars = new dev.aponder.fadedrun.territories.season.TurfWars(() -> turfSettings, factions, messages, getLogger());
+        pm.registerEvents(turfWars, this);
+        territories.addListener(turfWars);
+        registerCommand("turfwar", "Turf Wars: scheduled territory fights", List.of("turfwars", "clash"), turfWars);
+        getServer().getScheduler().runTaskLater(this, turfWars::startup, 100L);
+        contractSettings = dev.aponder.fadedrun.territories.season.Contracts.Settings.from(loadYaml("contracts.yml", true));
+        contracts = new dev.aponder.fadedrun.territories.season.Contracts(dataStore, () -> contractSettings, factions, messages, mainThread, getLogger());
+        pm.registerEvents(contracts, this);
+        territories.addListener(contracts);
+        contracts.loadOnline();
+        registerCommand("contracts", "This week's contracts", List.of("contract", "weekly"), contracts);
+        final dev.aponder.fadedrun.territories.season.Contracts contractsRef = contracts;
+        stashHunt.onFind(id -> contractsRef.record(id, dev.aponder.fadedrun.territories.season.Contracts.Type.STASHES, 1, null));
+        milestoneSettings = dev.aponder.fadedrun.territories.season.Milestones.Settings.from(loadYaml("milestones.yml", true));
+        milestones = new dev.aponder.fadedrun.territories.season.Milestones(dataStore, () -> milestoneSettings, messages, mainThread, getLogger());
+        pm.registerEvents(milestones, this);
+        milestones.loadOnline();
+        registerCommand("milestones", "Your milestones and the tags they unlock", List.of("achievements"), milestones);
+        boostSettings = dev.aponder.fadedrun.territories.season.FactionBoosts.Settings.from(loadYaml("boosts.yml", true));
+        dev.aponder.fadedrun.territories.season.FactionBoosts boosts = new dev.aponder.fadedrun.territories.season.FactionBoosts(
+                dataStore, () -> boostSettings, factions, () -> economy, messages, mainThread, getLogger());
+        boosts.load();
+        registerCommand("fboost", "Faction boosters", List.of("factionboost", "boosts"), boosts);
+        if (fadedLabActive && FadedLabIntegration.hasExtendedApi()) {
+            FadedLabIntegration.setSeason(this, contracts);
+        }
+        TerritoryPlaceholders.hookSeason(turfWars, contracts, milestones, boosts, factions);
+        founderSettings = founderSettings(loadYaml("streets.yml", true));
+        dev.aponder.fadedrun.territories.streets.FoundersService founders = new dev.aponder.fadedrun.territories.streets.FoundersService(
+                dataStore, () -> founderSettings, messages, mainThread, getLogger());
+        founders.load();
+        pm.registerEvents(founders, this);
+        registerCommand("founders", "Season founders window", List.of(), founders);
+        families.setBalances(id -> economy == null ? 0 : economy.balance(id));
+        TerritoryPlaceholders.hookExtras(stashHunt, id -> economy == null ? 0 : economy.balance(id));
+        TerritoryPlaceholders.hook(families, streets.bountiesEnabled() ? bountyService : null, dailyStreaks,
+                v -> economy == null ? String.format(java.util.Locale.ROOT, "%,.0f", v) : economy.format(v));
+        getServer().getServicesManager().register(FadedTerritoriesApi.class, new ApiImpl(territories, progression, factions, policy),
+                this, ServicePriority.Normal);
+        boolean coreBridge = coreActive && CoreFactionBridge.register(this, core, factions, getLogger());
+
+        // 7. Commands, placeholders, display.
+        TerritoryEditor editor = new TerritoryEditor(files, territories);
+        registerCommand("fadedrun", "FadedRun territories and faction progression", List.of(),
+                new FadedRunCommand(territories, editor, progression, factions, names, messages, audit, payouts, this::reload,
+                        this::diagnostics, mainThread, () -> settings, getLogger()));
+        display = new CaptureDisplay(territories, messages, names, System::currentTimeMillis);
+        Plugin papi = pm.getPlugin("PlaceholderAPI");
+        if (loaded.integrations().placeholderApi() && papi != null && papi.isEnabled()) {
+            placeholdersActive = new TerritoryPlaceholders(this, territories, progression, factions, names).register();
+        }
+
+        scheduleTasks(loaded);
+        getLogger().info("Enabled with " + territories.registry().enabled().size() + " active territories"
+                + " | FadedLab " + (fadedLabActive ? (FadedLabIntegration.hasExtendedApi() ? "on (with bonus hooks)" : "on (1.0.0 API)") : "off") + " | Vault " + (economy.available() ? "on" : "off")
+                + " | WorldGuard " + (worldGuardActive ? "on" : "off") + " | PlaceholderAPI " + (placeholdersActive ? "on" : "off")
+                + " | FadedCore " + (coreActive ? (coreBridge ? "present (Loot Key faction provider registered)" : "present (faction provider not registered)")
+                        : "not installed; using built-in storage"));
+    }
+
+    private void scheduleTasks(Settings cfg) {
+        tasks.forEach(BukkitTask::cancel);
+        tasks.clear();
+        int interval = cfg.tickIntervalTicks();
+        tasks.add(getServer().getScheduler().runTaskTimer(this, () -> {
+            territories.tick();
+            display.update();
+        }, interval, interval));
+        tasks.add(getServer().getScheduler().runTaskTimer(this, income::tick, 20L * 30, 20L * 30));
+        tasks.add(getServer().getScheduler().runTaskTimer(this, progression::flush, 20L * 5, 20L * 5));
+        if (families != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, () -> {
+                families.tick();
+                families.flush();
+            }, 20L * 60, 20L * 60));
+        }
+        if (stalls != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, stalls::tick, 20L * 60, 20L * 60));
+        }
+        if (stashHunt != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, stashHunt::tick, 40L, 20L));
+        }
+        if (streetRep != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, streetRep::flush, 20L * 60, 20L * 60));
+        }
+        if (turfWars != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, turfWars::tick, 20L, 20L));
+        }
+        if (contracts != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, () -> {
+                contracts.tickPlaytime();
+                contracts.flush();
+            }, 20L * 60, 20L * 60));
+        }
+        if (milestones != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, milestones::check, 20L * 30, 20L * 60));
+        }
+        if (families != null) {
+            tasks.add(getServer().getScheduler().runTaskTimer(this, families::refreshNetWorth, 20L * 30, 20L * 300));
+        }
+    }
+
+    @Override
+    public void onDisable() {
+        tasks.forEach(BukkitTask::cancel);
+        tasks.clear();
+        if (families != null) {
+            families.flush();
+        }
+        if (streetRep != null) {
+            streetRep.flush();
+        }
+        if (contracts != null) {
+            contracts.flush();
+        }
+        if (turfWars != null && turfWars.active()) {
+            turfWars.finish();
+        }
+        getServer().getServicesManager().unregisterAll(this);
+        if (display != null) {
+            display.clear();
+        }
+        if (afk != null) {
+            afk.clear();
+        }
+        if (territories != null) {
+            try {
+                territories.saveAll().get(10, TimeUnit.SECONDS);
+            } catch (Exception e) {
+                getLogger().log(Level.SEVERE, "Could not save every territory on shutdown", e);
+            }
+        }
+        if (progression != null) {
+            try {
+                progression.flush().get(10, TimeUnit.SECONDS);
+            } catch (Exception e) {
+                getLogger().log(Level.SEVERE, "Could not save faction progression on shutdown", e);
+            }
+        }
+        shutdownStorage();
+    }
+
+    private void shutdownStorage() {
+        if (dataStore != null) {
+            dataStore.close();
+            dataStore = null;
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        afk.forget(event.getPlayer().getUniqueId());
+        display.forget(event.getPlayer());
+    }
+
+    // ---- reload -------------------------------------------------------------------------------
+
+    /**
+     * Reloads config, messages and territory definitions. Everything is validated first; on any
+     * problem nothing changes and the problems are returned. Storage settings and integration
+     * switches need a restart.
+     */
+    public List<String> reload() {
+        List<String> problems = new ArrayList<>();
+        Settings next;
+        List<TerritoryDefinition> defs;
+        YamlConfiguration msgs;
+        try {
+            SettingsLoader.Result result = SettingsLoader.load(files.load("config.yml"));
+            problems.addAll(result.errors());
+            next = result.settings();
+            TerritoryDefinitionCodec.Result t = TerritoryDefinitionCodec.read(files.load(TerritoryEditor.FILE, false));
+            problems.addAll(t.errors());
+            defs = t.definitions();
+            msgs = files.load("messages.yml");
+        } catch (IOException e) {
+            return List.of(e.getMessage());
+        }
+        if (!problems.isEmpty()) {
+            return problems;
+        }
+        if (!next.storage().equals(settings.storage())) {
+            getLogger().warning("Storage settings changed; they take effect after a restart.");
+        }
+        settings = next;
+        messages.load(msgs);
+        territories.reconfigure(next);
+        territories.replaceDefinitions(new TerritoryRegistry(defs));
+        progression.reconfigure(next.progression(), next.capture().maximumPerFaction());
+        streets = dev.aponder.fadedrun.territories.streets.StreetsSettings.from(loadYaml("streets.yml", true));
+        flightSettings = flightSettings(loadYaml("streets.yml", true));
+        familySettings = dev.aponder.fadedrun.territories.families.FamilySettings.from(loadYaml("families.yml", true));
+        stallSettings = dev.aponder.fadedrun.territories.stalls.StallSettings.from(loadYaml("stalls.yml", true));
+        fundSettings = dev.aponder.fadedrun.territories.fund.SeasonFund.Settings.from(loadYaml("fund.yml", true));
+        stashSettings = dev.aponder.fadedrun.territories.streets.StashHunt.Settings.from(loadYaml("stashes.yml", true));
+        founderSettings = founderSettings(loadYaml("streets.yml", true));
+        repSettings = dev.aponder.fadedrun.territories.streets.StreetRep.Settings.from(loadYaml("streets.yml", true));
+        raidAlertSettings = dev.aponder.fadedrun.territories.raid.RaidAlerts.Settings.from(loadYaml("streets.yml", true));
+        turfSettings = dev.aponder.fadedrun.territories.season.TurfWars.Settings.from(loadYaml("turfwars.yml", true));
+        contractSettings = dev.aponder.fadedrun.territories.season.Contracts.Settings.from(loadYaml("contracts.yml", true));
+        milestoneSettings = dev.aponder.fadedrun.territories.season.Milestones.Settings.from(loadYaml("milestones.yml", true));
+        boostSettings = dev.aponder.fadedrun.territories.season.FactionBoosts.Settings.from(loadYaml("boosts.yml", true));
+        marketSettings = dev.aponder.fadedrun.territories.stalls.MarketBoard.Settings.from(loadYaml("stalls.yml", true));
+        economy = hookEconomy(next);
+        income.reconfigure(next.income(), economy);
+        display.clear();
+        scheduleTasks(next);
+        return List.of();
+    }
+
+    private List<String> diagnostics() {
+        List<String> lines = new ArrayList<>();
+        lines.add("§6FadedTerritories " + getPluginMeta().getVersion());
+        lines.add("§7FactionsUUID: " + (factions.available() ? "§aenabled" : "§cdisabled (fail-closed)"));
+        lines.add("§7FadedLab: " + (fadedLabActive ? "§aactive" : "§7inactive") + " §7Vault: " + (economy.available() ? "§aactive" : "§7inactive")
+                + " §7WorldGuard: " + (worldGuardActive ? "§aactive" : "§7inactive") + " §7PlaceholderAPI: "
+                + (placeholdersActive ? "§aactive" : "§7inactive"));
+        lines.add("§7Storage: " + settings.storage());
+        for (TerritoryDefinition def : territories.registry().all()) {
+            territories.state(def.id()).ifPresent(s -> lines.add("§7- " + def.id() + (def.enabled() ? "" : " (disabled)") + ": " + s.state()
+                    + " owner=" + s.ownerFactionId() + " capturing=" + s.capturingFactionId()
+                    + String.format(java.util.Locale.ROOT, " progress=%.1fs", s.progressSeconds())));
+        }
+        return lines;
+    }
+
+    // ---- startup helpers ----------------------------------------------------------------------
+
+    private Settings loadSettings() {
+        SettingsLoader.Result result = SettingsLoader.load(loadYaml("config.yml", true));
+        if (!result.ok()) {
+            throw new StartupException("config.yml has errors", result.errors());
+        }
+        return result.settings();
+    }
+
+    private List<TerritoryDefinition> loadDefinitions() {
+        TerritoryDefinitionCodec.Result result = TerritoryDefinitionCodec.read(loadYaml(TerritoryEditor.FILE, false));
+        if (!result.ok()) {
+            throw new StartupException("territories.yml has errors", result.errors());
+        }
+        for (TerritoryDefinition def : result.definitions()) {
+            if (def.enabled() && Bukkit.getWorld(def.world()) == null) {
+                getLogger().warning("Territory " + def.id() + " is in world '" + def.world() + "', which is not loaded.");
+            }
+        }
+        return result.definitions();
+    }
+
+    private static dev.aponder.fadedrun.territories.streets.ClaimFlightLock.Settings flightSettings(YamlConfiguration y) {
+        return new dev.aponder.fadedrun.territories.streets.ClaimFlightLock.Settings(
+                y.getBoolean("claim-flight.enabled", false), y.getBoolean("claim-flight.allow-allies", false),
+                java.util.Set.copyOf(y.getStringList("claim-flight.worlds")));
+    }
+
+    private static dev.aponder.fadedrun.territories.streets.FoundersService.Settings founderSettings(YamlConfiguration y) {
+        return new dev.aponder.fadedrun.territories.streets.FoundersService.Settings(y.getBoolean("founders.enabled", false),
+                Math.max(1, y.getInt("founders.window-days", 14)), y.getStringList("founders.grant"));
+    }
+
+    private YamlConfiguration loadYaml(String name, boolean merge) {
+        try {
+            return files.load(name, merge);
+        } catch (IOException e) {
+            throw new StartupException(e.getMessage());
+        }
+    }
+
+    /**
+     * Lab bonuses need FadedLab. With {@code required-for-lab-bonuses: true}, a configuration that
+     * grants lab bonuses refuses to start without FadedLab, instead of silently granting nothing.
+     */
+    private void checkFadedLabRequirement(Settings cfg, List<TerritoryDefinition> definitions) {
+        boolean labBonuses = definitions.stream().filter(TerritoryDefinition::enabled)
+                .anyMatch(d -> d.bonuses().keySet().stream().anyMatch(t -> t == BonusType.DEALER_SELL || t == BonusType.PROCESSING_SPEED
+                        || t == BonusType.CROP_GROWTH));
+        if (!labBonuses || !cfg.integrations().fadedLabRequiredForBonuses()) {
+            return;
+        }
+        if (!cfg.integrations().fadedLabEnabled()) {
+            throw new StartupException("Territories grant lab bonuses but integrations.fadedlab.enabled is false."
+                    + " Enable it, or set integrations.fadedlab.required-for-lab-bonuses to false.");
+        }
+        if (!FadedLabIntegration.present()) {
+            throw new StartupException("Territories grant lab bonuses but FadedLab is not enabled."
+                    + " Install FadedLab, or set integrations.fadedlab.required-for-lab-bonuses to false.");
+        }
+    }
+
+    private EconomyGateway hookEconomy(Settings cfg) {
+        Plugin vault = getServer().getPluginManager().getPlugin("Vault");
+        if (!cfg.integrations().vault() || vault == null || !vault.isEnabled()) {
+            return EconomyGateway.NONE;
+        }
+        VaultEconomyGateway gateway = new VaultEconomyGateway();
+        if (!gateway.hook()) {
+            getLogger().warning("Vault is installed but no economy plugin is registered; territory income is paused.");
+            return EconomyGateway.NONE;
+        }
+        return gateway;
+    }
+
+    private <T> T await(CompletableFuture<T> future, String what) {
+        try {
+            return future.get(STARTUP_DB_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new StartupException("interrupted while loading " + what);
+        } catch (Exception e) {
+            Throwable cause = e.getCause() != null ? e.getCause() : e;
+            throw new StartupException("could not load " + what + ": " + cause.getMessage());
+        }
+    }
+
+    /** Startup problem with a readable message. */
+    private static final class StartupException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        private final transient List<String> details;
+
+        StartupException(String message) {
+            this(message, List.of());
+        }
+
+        StartupException(String message, List<String> details) {
+            super(message);
+            this.details = details;
+        }
+    }
+
+    /** @return the live settings snapshot */
+    public Settings settings() {
+        return settings;
+    }
+}

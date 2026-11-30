@@ -20,9 +20,9 @@ Turf Wars are scheduled windows (`times`, `duration-minutes`, `timezone`) when t
 **Commands, placeholders and display**
 - `start-commands` and `end-commands` run when a war starts and ends. The end commands also run at startup, so the
   clash dealer NPC starts hidden.
-- Admins can start or stop a war now: `/turfwar start [minutes]` and `/turfwar stop` (`drugrun.turfwar.admin`).
-- Placeholders: `%drugrun_turfwar%`, `%drugrun_turfwar_active%` (yes/no) and
-  `%drugrun_turfwar_top_<n>_name|points%`.
+- Admins can start or stop a war now: `/turfwar start [minutes]` and `/turfwar stop` (`fadedrun.turfwar.admin`).
+- Placeholders: `%fadedrun_turfwar%`, `%fadedrun_turfwar_active%` (yes/no) and
+  `%fadedrun_turfwar_top_<n>_name|points%`.
 - Players see a boss bar during a war.
 
 ## Weekly contracts (contracts.yml, /contracts)
@@ -33,7 +33,7 @@ used as the seed.
 - **Worlds:** the optional `worlds` list limits where progress counts.
 - **Rewards:** finishing a contract pays its `commands` once, and finishing all of them pays `all-done`.
 - **What counts:** only online play. Repeat kills on the same victim within 10 minutes don't count.
-- **Placeholder:** `%drugrun_contracts%` (done/total).
+- **Placeholder:** `%fadedrun_contracts%` (done/total).
 
 ## Milestones (milestones.yml, /milestones)
 Milestones are lifetime goals checked every minute. Each one runs its commands once, usually a chat tag in every
@@ -44,7 +44,7 @@ colour.
 - `statistic:<BUKKIT_STATISTIC>`: an untyped statistic such as PLAYER_KILLS or DEATHS.
 - `placeholder:<papi>`: any numeric PlaceholderAPI value. Commas and symbols are ignored.
 
-Placeholder: `%drugrun_milestones%` (done/total).
+Placeholder: `%fadedrun_milestones%` (done/total).
 
 ## Faction boosters (boosts.yml, /fboost)
 A faction member of `min-rank` or above pays in-game money for a faction-wide boost:
@@ -52,9 +52,9 @@ A faction member of `min-rank` or above pays in-game money for a faction-wide bo
 - `process`: station speed.
 - `sell`: dealer prices, capped at the dealer's buy price.
 
-Buying again extends an active boost, up to `max-minutes`. DrugLab's `modifiers.max-*` caps still apply.
+Buying again extends an active boost, up to `max-minutes`. FadedLab's `modifiers.max-*` caps still apply.
 
-Placeholder: `%drugrun_fboost_<grow|process|sell>%` (minutes left).
+Placeholder: `%fadedrun_fboost_<grow|process|sell>%` (minutes left).
 
 ## Market board (stalls.yml market, /market)
 - **`/market`** lists the featured stalls.
@@ -64,4 +64,4 @@ Placeholder: `%drugrun_fboost_<grow|process|sell>%` (minutes left).
 - **`/market feature`**: a stall renter pays `feature-cost` to list their stall for `feature-hours`, up to
   `max-featured` stalls at once.
 
-Placeholders: `%drugrun_featured_<n>_stall|owner%`.
+Placeholders: `%fadedrun_featured_<n>_stall|owner%`.

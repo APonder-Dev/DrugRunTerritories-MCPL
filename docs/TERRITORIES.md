@@ -7,14 +7,14 @@ Territories are server-owned districts, separate from faction claims. FactionsUU
 The bundled `territories.yml` defines The Docks, Industrial District, Greenhouse District and Downtown with placeholder coordinates and `enabled: false`. For each one, stand in the district and run:
 
 ```
-/drugrun admin territory setregion docks pos1      (one corner)
-/drugrun admin territory setregion docks pos2      (opposite corner)
-/drugrun admin territory setcapture docks 8         (capture point here, radius 8)
-/drugrun admin territory enable docks
-/drugrun territory info docks
+/fadedrun admin territory setregion docks pos1      (one corner)
+/fadedrun admin territory setregion docks pos2      (opposite corner)
+/fadedrun admin territory setcapture docks 8         (capture point here, radius 8)
+/fadedrun admin territory enable docks
+/fadedrun territory info docks
 ```
 
-New districts: `/drugrun admin territory create harbour DOCKS`, then the same steps.
+New districts: `/fadedrun admin territory create harbour DOCKS`, then the same steps.
 
 ## Definition keys (`territories.yml`)
 
@@ -48,7 +48,7 @@ window pays every online member of the capturing faction.
 
 ## Capture rules
 
-A player counts towards a capture when they are online, alive, not a spectator (nor creative, by default), not vanished, not AFK, hold `drugrun.territories.capture`, belong to a faction, and stand in the capture cylinder. Only members of the capturing faction count. Allies add nothing.
+A player counts towards a capture when they are online, alive, not a spectator (nor creative, by default), not vanished, not AFK, hold `fadedrun.territories.capture`, belong to a faction, and stand in the capture cylinder. Only members of the capturing faction count. Allies add nothing.
 
 Capture zones are checked once per `tick-interval-ticks` (default 1 s) using `World#getNearbyPlayers` around each zone. There is no scan of every online player.
 

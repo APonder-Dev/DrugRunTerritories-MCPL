@@ -1,14 +1,14 @@
 # ---------------------------------------------------------------------------
-# DrugRunTerritories - messages (MiniMessage format: https://docs.advntr.dev/minimessage/format)
+# FadedTerritories - messages (MiniMessage format: https://docs.advntr.dev/minimessage/format)
 # <prefix> inserts the prefix below. Set a message to '' to switch it off.
 # Faction and player names are inserted as plain text and cannot carry formatting.
 # ---------------------------------------------------------------------------
-prefix: "<dark_gray>[<gold>DrugRun</gold>]</dark_gray> "
+prefix: "<dark_gray>[<gold>FadedRun</gold>]</dark_gray> "
 
 general:
   no-permission: "<prefix><red>You don't have permission to do that.</red>"
   player-only: "<prefix><red>Only players can use this command.</red>"
-  unknown-command: "<prefix><red>Unknown command. Try</red> <yellow>/drugrun help</yellow>"
+  unknown-command: "<prefix><red>Unknown command. Try</red> <yellow>/fadedrun help</yellow>"
   usage: "<prefix><gray>Usage:</gray> <yellow><usage></yellow>"
   unknown-territory: "<prefix><red>No territory called</red> <yellow><id></yellow><red>.</red>"
   unknown-faction: "<prefix><red>No faction called</red> <yellow><faction></yellow><red>.</red>"
@@ -18,23 +18,23 @@ general:
 
 help:
   player:
-    - "<gold><bold>DrugRun Territories</bold></gold>"
-    - "<yellow>/drugrun territories</yellow> <gray>- list territories</gray>"
-    - "<yellow>/drugrun territory info [id]</yellow> <gray>- details of a territory</gray>"
-    - "<yellow>/drugrun territory map</yellow> <gray>- where each territory is</gray>"
-    - "<yellow>/drugrun territory leaderboard [xp|reputation|captures|income]</yellow>"
-    - "<yellow>/drugrun faction stats|progression|upgrades</yellow> <gray>- your faction</gray>"
+    - "<gold><bold>FadedRun Territories</bold></gold>"
+    - "<yellow>/fadedrun territories</yellow> <gray>- list territories</gray>"
+    - "<yellow>/fadedrun territory info [id]</yellow> <gray>- details of a territory</gray>"
+    - "<yellow>/fadedrun territory map</yellow> <gray>- where each territory is</gray>"
+    - "<yellow>/fadedrun territory leaderboard [xp|reputation|captures|income]</yellow>"
+    - "<yellow>/fadedrun faction stats|progression|upgrades</yellow> <gray>- your faction</gray>"
   admin:
     - "<red><bold>Admin</bold></red>"
-    - "<yellow>/drugrun admin reload</yellow> <gray>|</gray> <yellow>/drugrun admin debug</yellow>"
-    - "<yellow>/drugrun admin territory create <id> [type]</yellow> <gray>- at your position</gray>"
-    - "<yellow>/drugrun admin territory setregion <id> pos1|pos2</yellow>"
-    - "<yellow>/drugrun admin territory setcapture <id> [radius]</yellow>"
-    - "<yellow>/drugrun admin territory enable|disable|reset <id></yellow>"
-    - "<yellow>/drugrun admin territory forcecapture <id> <faction></yellow>"
-    - "<yellow>/drugrun admin territory delete <id> confirm</yellow>"
-    - "<yellow>/drugrun admin faction resetstats <faction> confirm</yellow>"
-    - "<yellow>/drugrun admin economy audit [all|paid|failed|unknown]</yellow>"
+    - "<yellow>/fadedrun admin reload</yellow> <gray>|</gray> <yellow>/fadedrun admin debug</yellow>"
+    - "<yellow>/fadedrun admin territory create <id> [type]</yellow> <gray>- at your position</gray>"
+    - "<yellow>/fadedrun admin territory setregion <id> pos1|pos2</yellow>"
+    - "<yellow>/fadedrun admin territory setcapture <id> [radius]</yellow>"
+    - "<yellow>/fadedrun admin territory enable|disable|reset <id></yellow>"
+    - "<yellow>/fadedrun admin territory forcecapture <id> <faction></yellow>"
+    - "<yellow>/fadedrun admin territory delete <id> confirm</yellow>"
+    - "<yellow>/fadedrun admin faction resetstats <faction> confirm</yellow>"
+    - "<yellow>/fadedrun admin economy audit [all|paid|failed|unknown]</yellow>"
 
 list:
   header: "<gold>Territories (<count>)</gold>"
@@ -42,7 +42,7 @@ list:
   empty: "<prefix><gray>No territories are enabled.</gray>"
 
 info:
-  not-in-territory: "<prefix><gray>You are not inside a territory. Use</gray> <yellow>/drugrun territory info <id></yellow>"
+  not-in-territory: "<prefix><gray>You are not inside a territory. Use</gray> <yellow>/fadedrun territory info <id></yellow>"
   lines:
     - "<gold><bold><territory></bold></gold> <dark_gray>(<id>, <type>)</dark_gray>"
     - "<gray>Status:</gray> <white><status></white>   <gray>Owner:</gray> <white><owner></white>"
@@ -74,7 +74,7 @@ faction:
     - "<gray>Level:</gray> <white><level></white>  <gray>XP:</gray> <white><xp></white> <dark_gray>/ <next></dark_gray>"
     - "<gray>Reputation:</gray> <white><reputation></white>  <gray>Territory limit:</gray> <white><limit></white>"
   upgrades:
-    header: "<gold><faction> - DrugRun level unlocks</gold>"
+    header: "<gold><faction> - FadedRun level unlocks</gold>"
     entry: "<gray>Level <level></gray> <dark_gray>(<xp> XP)</dark_gray> <white>+<slots> territory slot(s)</white> <gray>[<status>]</gray>"
     native: "<gray>Claim, power and member upgrades are FactionsUUID's own: see</gray> <yellow>/f upgrades</yellow>"
 
@@ -219,7 +219,7 @@ vault:
   caught: "<prefix><red>You were still inside</red> <territory> <red>when time ran out. The loot is lost.</red>"
   dropped: "<prefix><red>You went down and lost your share of the vault loot.</red>"
 
-druglab:
+fadedlab:
   plant-denied: "<prefix><red>This plant would grow into land you cannot build in.</red>"
   harvest-denied: "<prefix><red>You cannot harvest plants here.</red>"
   fertilize-denied: "<prefix><red>You cannot fertilize plants here.</red>"

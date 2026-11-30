@@ -5,7 +5,7 @@ Every player joins one of the story families for the whole season (`families.yml
 
 | Points from | Default |
 |---|---|
-| Dealer sales (DrugLab) | 1 per $1,000 |
+| Dealer sales (FadedLab) | 1 per $1,000 |
 | Collected station jobs | 0.5 each |
 | Territory capture | 50, shared by the capturing faction's online members (each share goes to that member's own family) |
 | Territory defense | 25, shared the same way |
@@ -18,9 +18,9 @@ Every player joins one of the story families for the whole season (`families.yml
   Offline players are paid on their next join.
 
 Commands: `/family` (info and standings), `/family join <id>`, `/family top`. `/family settle` forces the weekly settlement
-(`drugrun.family.admin`).
+(`fadedrun.family.admin`).
 
-Placeholders (`%drugrun_...%`):
+Placeholders (`%fadedrun_...%`):
 - Your family: `family`, `family_id`, `family_points`, `family_rank`, `family_contribution`.
 - Standings: `familytop_<n>_name`, `familytop_<n>_points`.
 - Streets: `bounty`, `bounty_raw`, `bountytop_<n>_name`, `bountytop_<n>_amount`, `streak`.
@@ -29,7 +29,7 @@ Storage: migration 4 (`family_members`, `family_points`, `family_meta`).
 
 ## Season end
 
-`/family season end confirm` (`drugrun.family.admin`):
+`/family season end confirm` (`fadedrun.family.admin`):
 
 - Settles the current week.
 - Ranks the families by season points.
@@ -39,4 +39,4 @@ Storage: migration 4 (`family_members`, `family_points`, `family_meta`).
 - Runs `season.commands` (`%family%`, `%points%`, `%mvp%`, `%season%`).
 - Resets every family's points. Memberships stay.
 
-**Net worth:** `%drugrun_networth%` is a player's balance. `%drugrun_familywealth_<n>_<name|value>%` ranks families by their members' total balance, refreshed every 5 minutes.
+**Net worth:** `%fadedrun_networth%` is a player's balance. `%fadedrun_familywealth_<n>_<name|value>%` ranks families by their members' total balance, refreshed every 5 minutes.

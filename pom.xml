@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  DrugRunTerritories - faction territory warfare for the DrugRun server.
+  FadedTerritories - faction territory warfare for the FadedRun server.
   Copyright (c) Anthony Ponder / APonder.dev
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -9,12 +9,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>dev.aponder</groupId>
-    <artifactId>drugrun-territories</artifactId>
+    <artifactId>faded-territories</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <name>DrugRunTerritories</name>
-    <description>Faction territory capture, raid coordination and drug-economy integration for DrugRun.</description>
+    <name>FadedTerritories</name>
+    <description>Faction territory capture, raid coordination and lab-economy integration for FadedRun.</description>
     <url>https://aponder.dev</url>
 
     <developers>
@@ -31,7 +31,7 @@
         <!-- Server and plugin APIs (provided at runtime, never shaded) -->
         <paper.version>26.3.build.249-stable</paper.version>
         <factionsuuid.version>4.6.0</factionsuuid.version>
-        <druglab.version>1.0.0</druglab.version>
+        <fadedlab.version>1.0.0</fadedlab.version>
         <vault.version>1.7.1</vault.version>
         <placeholderapi.version>2.11.6</placeholderapi.version>
         <worldguard.version>7.0.11</worldguard.version>
@@ -87,13 +87,13 @@
         </dependency>
 
         <!--
-          DrugLab-MCPL. Not published to a public repository: install it locally with
-          `mvn install` from the DrugLab project (see INSTALLATION.md).
+          FadedLab-MCPL. Not published to a public repository: install it locally with
+          `mvn install` from the FadedLab project (see INSTALLATION.md).
         -->
         <dependency>
             <groupId>dev.aponder</groupId>
-            <artifactId>DrugLab</artifactId>
-            <version>${druglab.version}</version>
+            <artifactId>FadedLab</artifactId>
+            <version>${fadedlab.version}</version>
             <scope>provided</scope>
             <exclusions>
                 <exclusion>
@@ -206,7 +206,7 @@
     </dependencies>
 
     <build>
-        <finalName>DrugRunTerritories-${project.version}</finalName>
+        <finalName>FadedTerritories-${project.version}</finalName>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
@@ -260,7 +260,7 @@
                             <relocations>
                                 <relocation>
                                     <pattern>com.zaxxer.hikari</pattern>
-                                    <shadedPattern>dev.aponder.drugrun.territories.libs.hikari</shadedPattern>
+                                    <shadedPattern>dev.aponder.fadedrun.territories.libs.hikari</shadedPattern>
                                 </relocation>
                             </relocations>
                             <filters>

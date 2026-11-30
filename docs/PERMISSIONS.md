@@ -2,30 +2,30 @@
 
 | Node | Default | Grants |
 |---|---|---|
-| `drugrun.territories.*` | op | Everything below |
-| `drugrun.territories.player` | everyone | All player commands and `capture` |
-| `drugrun.territories.capture` | everyone | Counting towards territory captures. Remove it from staff or alt groups |
-| `drugrun.territories.command.help` | everyone | `/drugrun help` |
-| `drugrun.territories.command.territories` | everyone | `/drugrun territories` |
-| `drugrun.territories.command.info` | everyone | `/drugrun territory info` |
-| `drugrun.territories.command.map` | everyone | `/drugrun territory map` |
-| `drugrun.territories.command.leaderboard` | everyone | `/drugrun territory leaderboard` |
-| `drugrun.territories.command.faction.stats` | everyone | `/drugrun faction stats` |
-| `drugrun.territories.command.faction.progression` | everyone | `/drugrun faction progression` |
-| `drugrun.territories.command.faction.upgrades` | everyone | `/drugrun faction upgrades` |
-| `drugrun.territories.admin` | op | All admin commands below |
-| `drugrun.territories.admin.reload` | op | `/drugrun admin reload` |
-| `drugrun.territories.admin.debug` | op | `/drugrun admin debug` |
-| `drugrun.territories.admin.territory.create` | op | `create`, `enable`, `disable` |
-| `drugrun.territories.admin.territory.delete` | op | `delete` |
-| `drugrun.territories.admin.territory.setcapture` | op | `setcapture` |
-| `drugrun.territories.admin.territory.setregion` | op | `setregion` |
-| `drugrun.territories.admin.territory.reset` | op | `reset` |
-| `drugrun.territories.admin.territory.forcecapture` | op | `forcecapture` |
-| `drugrun.territories.admin.faction.resetstats` | op | `faction resetstats` |
-| `drugrun.territories.admin.economy.audit` | op | `economy audit` |
-| `drugrun.territories.bypass.arena` | **false** | Build, break, bucket and ignite inside protected arenas. Not granted to ops by default, so admins do not grief arenas by accident |
+| `fadedrun.territories.*` | op | Everything below |
+| `fadedrun.territories.player` | everyone | All player commands and `capture` |
+| `fadedrun.territories.capture` | everyone | Counting towards territory captures. Remove it from staff or alt groups |
+| `fadedrun.territories.command.help` | everyone | `/fadedrun help` |
+| `fadedrun.territories.command.territories` | everyone | `/fadedrun territories` |
+| `fadedrun.territories.command.info` | everyone | `/fadedrun territory info` |
+| `fadedrun.territories.command.map` | everyone | `/fadedrun territory map` |
+| `fadedrun.territories.command.leaderboard` | everyone | `/fadedrun territory leaderboard` |
+| `fadedrun.territories.command.faction.stats` | everyone | `/fadedrun faction stats` |
+| `fadedrun.territories.command.faction.progression` | everyone | `/fadedrun faction progression` |
+| `fadedrun.territories.command.faction.upgrades` | everyone | `/fadedrun faction upgrades` |
+| `fadedrun.territories.admin` | op | All admin commands below |
+| `fadedrun.territories.admin.reload` | op | `/fadedrun admin reload` |
+| `fadedrun.territories.admin.debug` | op | `/fadedrun admin debug` |
+| `fadedrun.territories.admin.territory.create` | op | `create`, `enable`, `disable` |
+| `fadedrun.territories.admin.territory.delete` | op | `delete` |
+| `fadedrun.territories.admin.territory.setcapture` | op | `setcapture` |
+| `fadedrun.territories.admin.territory.setregion` | op | `setregion` |
+| `fadedrun.territories.admin.territory.reset` | op | `reset` |
+| `fadedrun.territories.admin.territory.forcecapture` | op | `forcecapture` |
+| `fadedrun.territories.admin.faction.resetstats` | op | `faction resetstats` |
+| `fadedrun.territories.admin.economy.audit` | op | `economy audit` |
+| `fadedrun.territories.bypass.arena` | **false** | Build, break, bucket and ignite inside protected arenas. Not granted to ops by default, so admins do not grief arenas by accident |
 
 Notes:
-- FactionsUUID's admin bypass (`/f bypass`) also counts for DrugLab plant and station checks, because those checks ask FactionsUUID.
+- FactionsUUID's admin bypass (`/f bypass`) also counts for FadedLab plant and station checks, because those checks ask FactionsUUID.
 - Permission checks run server-side for every command. Tab completion only hides what you can't use.

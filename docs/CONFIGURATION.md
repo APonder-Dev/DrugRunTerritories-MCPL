@@ -1,6 +1,6 @@
 # Configuration
 
-Three files live in `plugins/DrugRunTerritories/`:
+Three files live in `plugins/FadedTerritories/`:
 
 | File | Purpose | Merged with new defaults on update |
 |---|---|---|
@@ -8,11 +8,11 @@ Three files live in `plugins/DrugRunTerritories/`:
 | `messages.yml` | Every player-facing text (MiniMessage) | yes |
 | `territories.yml` | Territory definitions | **no** (deleted territories stay deleted) |
 
-Every key is a DrugRunTerritories key. None of them configure FactionsUUID, DrugLab or DrugRunCore.
+Every key is a FadedTerritories key. None of them configure FactionsUUID, FadedLab or FadedCore.
 
 ## Validation
 
-All values are range-checked on startup and on `/drugrun admin reload`. Problems are listed together. On startup the plugin disables itself; on reload the previous configuration stays active. These combinations are rejected:
+All values are range-checked on startup and on `/fadedrun admin reload`. Problems are listed together. On startup the plugin disables itself; on reload the previous configuration stays active. These combinations are rejected:
 
 - `prevent-same-faction-kills: false` (would allow Loot Key farming)
 - `respect-factionsuuid: false` (FactionsUUID is authoritative)
@@ -67,22 +67,22 @@ All values are range-checked on startup and on `/drugrun admin reload`. Problems
 
 | Key | Default | Meaning |
 |---|---|---|
-| `protect-druglab-in-protected-claims` | true | DrugLab blocks in claims that aren't raidable survive explosions |
-| `wilderness-druglab-explosions` | ALLOW | ALLOW lets DrugLab decide; PREVENT protects wilderness farms |
-| `fail-closed` | true | Protect DrugLab blocks when the raid state can't be read |
+| `protect-fadedlab-in-protected-claims` | true | FadedLab blocks in claims that aren't raidable survive explosions |
+| `wilderness-fadedlab-explosions` | ALLOW | ALLOW lets FadedLab decide; PREVENT protects wilderness farms |
+| `fail-closed` | true | Protect FadedLab blocks when the raid state can't be read |
 | `plant-explosion-drops` | NORMAL | NORMAL, REDUCED or NONE for plants destroyed by allowed explosions |
 | `reduced-drop-fraction` | 0.5 | Share kept by REDUCED |
 
-### `druglab`, `progression`, `loot-keys`, `announcements`
+### `fadedlab`, `progression`, `loot-keys`, `announcements`
 
-See [DRUGLAB-INTEGRATION.md](DRUGLAB-INTEGRATION.md), [PROGRESSION.md](PROGRESSION.md), [DRUGRUNCORE-INTEGRATION.md](DRUGRUNCORE-INTEGRATION.md) and the comments in `config.yml`. Sounds are namespaced keys as used by `/playsound` (for example `entity.player.levelup`). Particles are Bukkit particle names.
+See [FADEDLAB-INTEGRATION.md](FADEDLAB-INTEGRATION.md), [PROGRESSION.md](PROGRESSION.md), [FADEDCORE-INTEGRATION.md](FADEDCORE-INTEGRATION.md) and the comments in `config.yml`. Sounds are namespaced keys as used by `/playsound` (for example `entity.player.levelup`). Particles are Bukkit particle names.
 
 ### `storage`, `performance`
 
 | Key | Default | Meaning |
 |---|---|---|
 | `storage.type` | SQLITE | SQLITE, MYSQL or MARIADB |
-| `storage.table-prefix` | drt_ | Letters, digits and _ only |
+| `storage.table-prefix` | ft_ | Letters, digits and _ only |
 | `storage.pool-size` | 4 | MySQL/MariaDB connections (SQLite always uses 1) |
 | `storage.query-timeout-seconds` | 10 | Per-statement timeout |
 | `performance.async-threads` | 2 | Database worker threads (SQLite always uses 1) |
