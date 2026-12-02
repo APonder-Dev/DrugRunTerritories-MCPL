@@ -5,6 +5,11 @@ All notable changes to FadedTerritories. Versions follow [Semantic Versioning](h
 ## [0.1.0-SNAPSHOT] - 2026-11-24
 
 ### Added (Season 5)
+- New players and integrity (docs/STREETS.md): first-join commands, referrals (`/refer`), alt watch (`/alts`, salted
+  address hashes; no bounties, daily rewards or referrals between linked accounts) and the daily money report
+  (`/moneyreport`). Migration 9.
+- Heat round 2: Most Wanted city bounty, `ARRESTS` and `HEAT_ESCAPES` contracts, a `safehouse` faction booster.
+- Faction Alembic (`/alembic`, alembic.yml, docs/SEASON.md): a lab upgrade bought with Alembic Fittings from the turf.
 - FadedLab Heat (streets.yml `heat`, docs/STREETS.md): vault raids add Heat to the crew in the vault, and your own
   faction land is a Heat safehouse.
 - Season systems (docs/SEASON.md): Turf Wars (`/turfwar`, scheduled capture windows with top-3 rewards and a

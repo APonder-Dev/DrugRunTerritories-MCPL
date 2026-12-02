@@ -52,7 +52,11 @@ import org.bukkit.event.player.PlayerQuitEvent;
 public final class Contracts implements Listener, BasicCommand, CaptureListener {
 
     /** What a contract counts. */
-    public enum Type { SELL_MONEY, STATION_JOBS, HARVEST, KILLS, CAPTURES, VAULT_RAIDS, STASHES, PLAYTIME_MINUTES }
+    public enum Type { SELL_MONEY, STATION_JOBS, HARVEST, KILLS, CAPTURES, VAULT_RAIDS, STASHES, PLAYTIME_MINUTES,
+        /** Warden arrests (FadedLab searches that seize contraband) and bounty claims. */
+        ARRESTS,
+        /** Cooling off from a chase of at least heat.escape-min-stars (streets.yml) without being arrested. */
+        HEAT_ESCAPES }
 
     public record Contract(String id, String name, Type type, double goal, List<String> worlds, List<String> commands) {
     }

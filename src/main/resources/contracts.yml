@@ -1,5 +1,6 @@
 # Weekly contracts (/contracts): every Monday, per-week goals are drawn for everyone from the pool.
-# Types: SELL_MONEY, STATION_JOBS, HARVEST, KILLS, CAPTURES, VAULT_RAIDS, STASHES, PLAYTIME_MINUTES.
+# Types: SELL_MONEY, STATION_JOBS, HARVEST, KILLS, CAPTURES, VAULT_RAIDS, STASHES, PLAYTIME_MINUTES,
+# ARRESTS (Warden arrests and bounty claims), HEAT_ESCAPES (cool off from a chase of heat.escape-min-stars+ in streets.yml).
 # worlds (optional) limits where progress counts.
 enabled: true
 per-week: 3
@@ -19,3 +20,5 @@ pool:
   vaults_2:    { name: "<aqua>Crack 2 vaults</aqua>", type: VAULT_RAIDS, goal: 2, commands: ["eco give %player% 20000", "cr give to %player% rare 1"] }
   stashes_5:   { name: "<white>Find 5 hidden stashes</white>", type: STASHES, goal: 5, commands: ["eco give %player% 15000", "cr give to %player% vote 2"] }
   playtime_10h: { name: "<gray>Play for 10 hours</gray>", type: PLAYTIME_MINUTES, goal: 600, commands: ["eco give %player% 10000", "cr give to %player% vote 2"] }
+  justice_5:   { name: "<blue>Bring 5 outlaws to justice (Warden arrests or bounty claims)</blue>", type: ARRESTS, goal: 5, commands: ["eco give %player% 20000", "cr give to %player% rare 1"] }
+  escape_2:    { name: "<dark_red>Escape 2 chases at 3+ Heat stars</dark_red>", type: HEAT_ESCAPES, goal: 2, commands: ["eco give %player% 20000", "cr give to %player% rare 1"] }

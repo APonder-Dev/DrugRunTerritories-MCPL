@@ -1,0 +1,14 @@
+# Faction Alembic (/alembic): a shared lab upgrade for every member's FadedLab stations. Each level adds a chance to
+# refine a job's output one quality tier (on top of Lab Mastery; FadedLab caps the total at modifiers.max-refine-bonus)
+# and speeds jobs up (FadedLab caps speed at modifiers.max-processing-multiplier). Upgrades cost money plus Alembic
+# Fittings, which only come from turf: vault raids, Turf Wars and raid/clash crates. Needs a FadedLab with refine bonuses.
+enabled: true
+min-rank: MODERATOR            # who may buy upgrades: MEMBER, MODERATOR, COLEADER or ADMIN (leader)
+item: fadedlab:alembic_fitting
+item-name: "Alembic Fitting"
+levels:
+  1: { fittings: 3,  cost: 100000,  refine-bonus: 0.03, speed: 1.05 }
+  2: { fittings: 6,  cost: 250000,  refine-bonus: 0.06, speed: 1.10 }
+  3: { fittings: 10, cost: 500000,  refine-bonus: 0.10, speed: 1.15 }
+  4: { fittings: 15, cost: 1000000, refine-bonus: 0.14, speed: 1.20 }
+  5: { fittings: 25, cost: 2000000, refine-bonus: 0.20, speed: 1.25 }

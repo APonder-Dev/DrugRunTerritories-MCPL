@@ -205,12 +205,15 @@ bounty:
   placed: "<prefix><gray>You put</gray> <gold><amount></gold> <gray>on</gray> <white><player></white><gray>'s head. Total:</gray> <gold><total></gold>"
   outlaw: "<prefix><red><bold>OUTLAW:</bold></red> <white><player></white> <gray>has a</gray> <gold><total></gold> <gray>bounty. Hunt them down!</gray>"
   claimed: "<prefix><white><killer></white> <gray>collected the</gray> <gold><amount></gold> <gray>bounty on</gray> <white><victim></white><gray>!</gray>"
+  most-wanted: "<prefix><dark_red><bold>MOST WANTED:</bold></dark_red> <white><player></white> <gray>is wanted by the city. A</gray> <gold><amount></gold> <gray>bounty is on their head (total</gray> <gold><total></gold><gray>).</gray>"
+  same-address: "<prefix><gray>No bounty: you and your target play from the same connection.</gray>"
   check: "<prefix><white><player></white> <gray>has a bounty of</gray> <gold><amount></gold>"
   none: "<prefix><gray>There are no bounties right now.</gray>"
   header: "<prefix><gold>Most wanted:</gold>"
   line: "<gray><rank>.</gray> <white><player></white> <dark_gray>-</dark_gray> <gold><amount></gold>"
 
 daily:
+  shared-connection: "<prefix><gray>Another account on your connection already took today's streak reward.</gray>"
   reward: "<prefix><green>Daily reward, day <day>/<days>!</green> <gray>Streak:</gray> <white><streak></white> <gray>days. Come back tomorrow to keep it going.</gray>"
 
 vault:
@@ -296,3 +299,46 @@ market:
   feature-full: "<prefix><red>The board is full (<max> featured stalls). Try again later.</red>"
   featured: "<prefix><green>Stall <stall> is featured for <hours> hours.</green>"
   featured-broadcast: "<prefix><white><player></white> <gray>featured stall</gray> <yellow><stall></yellow><gray>. See</gray> <white>/market</white>"
+
+altwatch:
+  alert: "<prefix><gold>Alt watch:</gold> <white><player></white> <gray>shares a connection with</gray> <white><others></white><gray>.</gray>"
+  alert-faction: "<prefix><red>Alt watch:</red> <white><player></white> <gray>shares a connection with</gray> <white><others></white> <red>in the same faction.</red>"
+  usage: "<prefix><gray>Usage:</gray> <yellow>/alts <player></yellow>"
+  unknown: "<prefix><red><player> has never played here.</red>"
+  none: "<prefix><gray>No other accounts share a connection with</gray> <white><player></white><gray>.</gray>"
+  list: "<prefix><white><player></white> <gray>shares a connection with</gray> <white><others></white> <dark_gray>(last <days> days)</dark_gray>"
+  no-permission: "<prefix><red>You can't use that.</red>"
+
+referral:
+  disabled: "<prefix><gray>Referrals are turned off.</gray>"
+  players-only: "<prefix><red>Only players can do that.</red>"
+  too-late: "<prefix><gray>You can only name who invited you during your first</gray> <white><hours>h</white><gray>.</gray>"
+  unknown: "<prefix><red><player> has never played here.</red>"
+  self: "<prefix><red>You can't refer yourself.</red>"
+  same-connection: "<prefix><red>You share a connection with that player, so it doesn't count as a referral.</red>"
+  already: "<prefix><gray>You already named who invited you.</gray>"
+  done: "<prefix><green>Thanks!</green> <white><player></white> <gray>invited you. Play</gray> <white><hours>h</white> <gray>and you both get a reward.</gray>"
+  named: "<prefix><white><player></white> <gray>says you invited them. When they've played</gray> <white><hours>h</white><gray>, you both get a reward.</gray>"
+  stats: "<prefix><gray>Players you brought in:</gray> <green><done></green> <gray>rewarded,</gray> <yellow><pending></yellow> <gray>still playing towards</gray> <white><hours>h</white><gray>.</gray>"
+  rewarded-new: "<prefix><green>Referral reward!</green> <gray>Thanks for joining with</gray> <white><player></white><gray>.</gray>"
+  rewarded-referrer: "<prefix><green>Referral reward!</green> <white><player></white> <gray>stuck around. Thanks for bringing them in.</gray>"
+
+moneyreport:
+  no-permission: "<prefix><red>You can't use that.</red>"
+  none: "<prefix><gray>No money snapshots yet. One is taken each day; /moneyreport now takes one.</gray>"
+  taken: "<prefix><green>Took today's money snapshot.</green>"
+  header: "<prefix><gold>Money supply:</gold> <gray><summary></gray>"
+  line: "<gray><date>:</gray> <white><total></white> <dark_gray>(<change> day, <accounts> accounts, top 10 hold <top>)</dark_gray>"
+
+alembic:
+  disabled: "<prefix><gray>The Alembic is turned off.</gray>"
+  players-only: "<prefix><red>Only players can do that.</red>"
+  no-faction: "<prefix><red>You need a faction for an Alembic.</red>"
+  maxed: "<prefix><gray>Your faction's Alembic is already at the top level.</gray>"
+  rank: "<prefix><red>Only faction <rank>s and above can upgrade the Alembic.</red>"
+  no-fittings: "<prefix><red>You need <need> <item>s (you carry <have>). They come from vault raids, Turf Wars and raid crates.</red>"
+  no-money: "<prefix><red>The upgrade costs</red> <price><red>.</red>"
+  upgraded: "<prefix><light_purple><player></light_purple> <gray>upgraded the faction Alembic to</gray> <light_purple>level <level></light_purple><gray>: +<refine>% refine chance, <speed>% faster jobs.</gray>"
+  header: "<prefix><light_purple><bold>Alembic</bold></light_purple> <gray>of</gray> <white><faction></white><gray>: level</gray> <light_purple><level></light_purple><gray>/<max></gray>"
+  current: "<gray>Now: +<refine>% chance to refine a job's output a tier, <speed>% faster jobs.</gray>"
+  next: "<gray>Level <level>: <need> <item>s (you carry <have>) and</gray> <gold><price></gold><gray>. +<refine>% refine, <speed>% faster.</gray> <yellow>/alembic upgrade</yellow>"

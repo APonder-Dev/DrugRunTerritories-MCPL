@@ -65,3 +65,16 @@ Placeholder: `%fadedrun_fboost_<grow|process|sell>%` (minutes left).
   `max-featured` stalls at once.
 
 Placeholders: `%fadedrun_featured_<n>_stall|owner%`.
+
+## Faction Alembic (alembic.yml, /alembic)
+
+A shared lab upgrade, levels 1-5, for every member's FadedLab stations: each level adds a chance to refine a job's output
+one quality tier (on top of Lab Mastery) and speeds jobs up. FadedLab caps both (`modifiers.max-refine-bonus`,
+`modifiers.max-processing-multiplier`). Upgrades (`/alembic upgrade`, faction `min-rank` and up) cost money plus
+Alembic Fittings (`fadedlab:alembic_fitting`), which FadedRun hands out only on the turf: vault raids, Turf Wars top 3
+and the raid and clash crates. Needs a FadedLab with `ModifierProvider.refineBonus`.
+
+## New contract types
+
+`ARRESTS` counts Warden arrests (FadedLab searches that seize contraband) and bounty claims; `HEAT_ESCAPES` counts
+cooling off from a chase of `heat.escape-min-stars` (streets.yml) or more.

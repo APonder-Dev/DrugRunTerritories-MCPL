@@ -31,7 +31,8 @@ public final class Migrations {
             new Migration(5, "shop stall rentals", Migrations::v5),
             new Migration(6, "stash hunt", Migrations::v6),
             new Migration(7, "street rep", Migrations::v7),
-            new Migration(8, "contracts, milestones, faction boosts, featured stalls", Migrations::v8));
+            new Migration(8, "contracts, milestones, faction boosts, featured stalls", Migrations::v8),
+            new Migration(9, "alt watch, referrals, faction alembic, money snapshots", Migrations::v9));
 
     private Migrations() {
     }
@@ -143,6 +144,32 @@ public final class Migrations {
                         + "created_at BIGINT NOT NULL,"
                         + "data TEXT NOT NULL,"
                         + "PRIMARY KEY (player, created_at))");
+    }
+
+    private static List<String> v9(DataStore db) {
+        return List.of(
+                "CREATE TABLE IF NOT EXISTS " + db.table("player_addresses") + " ("
+                        + "player VARCHAR(36) NOT NULL,"
+                        + "address_hash VARCHAR(64) NOT NULL,"
+                        + "last_seen BIGINT NOT NULL,"
+                        + "PRIMARY KEY (player, address_hash))",
+                "CREATE INDEX " + db.table("player_addresses_hash") + " ON " + db.table("player_addresses") + " (address_hash)",
+                "CREATE TABLE IF NOT EXISTS " + db.table("referrals") + " ("
+                        + "referred VARCHAR(36) NOT NULL PRIMARY KEY,"
+                        + "referrer VARCHAR(36) NOT NULL,"
+                        + "created_at BIGINT NOT NULL,"
+                        + "new_rewarded INT NOT NULL DEFAULT 0,"
+                        + "referrer_rewarded INT NOT NULL DEFAULT 0)",
+                "CREATE TABLE IF NOT EXISTS " + db.table("faction_alembic") + " ("
+                        + "faction VARCHAR(64) NOT NULL PRIMARY KEY,"
+                        + "level INT NOT NULL,"
+                        + "updated_at BIGINT NOT NULL)",
+                "CREATE TABLE IF NOT EXISTS " + db.table("economy_snapshots") + " ("
+                        + "day BIGINT NOT NULL PRIMARY KEY,"
+                        + "total DOUBLE NOT NULL,"
+                        + "accounts INT NOT NULL,"
+                        + "top10_share DOUBLE NOT NULL,"
+                        + "created_at BIGINT NOT NULL)");
     }
 
     private static List<String> v4(DataStore db) {

@@ -38,6 +38,12 @@ dependencies:
       join-classpath: true
 
 permissions:
+  fadedrun.altwatch:
+    description: Alt watch alerts and /alts
+    default: op
+  fadedrun.moneyreport:
+    description: /moneyreport
+    default: op
   fadedrun.founders.admin:
     description: Open or close the season founders window
     default: op

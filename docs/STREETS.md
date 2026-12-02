@@ -75,3 +75,36 @@ faction every `cooldown-seconds`.
 Needs a FadedLab with Heat. When a vault is cracked, members of the capturing faction standing in its region gain
 `vault-raid` Heat (30); `capture` adds Heat for ordinary captures (0 = off). With `own-land-safehouse`, a player's own
 faction land is a safehouse where Heat cools off faster (FadedLab `heat.decay.safehouse-multiplier`).
+
+### More Heat (streets.yml heat)
+
+- `most-wanted-bounty`: reaching `stars` (5) puts a `amount` ($25,000) city bounty on the player, at most once per
+  `cooldown` (12h). It is not taxed and nobody pays for it.
+- `escape-min-stars` (3): cooling all the way off from a chase of at least this many stars, without an arrest, counts
+  for `HEAT_ESCAPES` contracts.
+- A faction `safehouse` booster (boosts.yml) makes Heat cool faster on the faction's land.
+
+## First join (streets.yml first-join)
+
+Console `commands` run `delay-seconds` after a player's very first join (FadedRun opens the starter guide). New-player
+PvP protection is PvPManager's newbie protection; the first-hour reward is the `first_hour` milestone.
+
+## Referrals (streets.yml referrals, /refer)
+
+`/refer <player>` during your first `max-hours-to-refer` hours names who invited you. When you have played
+`hours-needed` hours, `new-player-commands` run for you and `referrer-commands` for them (on their next join if
+offline). Accounts that share a connection can't refer each other. `/refer stats` (or `/referrals`) shows your count.
+
+## Alt watch (streets.yml alt-watch, /alts)
+
+Remembers which accounts connect from the same address, as a salted SHA-256 hash (the address is never stored; the salt
+is `plugins/FadedTerritories/altwatch.salt`). Staff with `fadedrun.altwatch` are told when someone joins from a
+connection another account used in the last `days` days, flagged red when they share a faction; `/alts <player>` lists
+linked accounts. Bounties aren't paid between linked accounts on one connection, only one account per connection gets
+the daily streak reward each day, and linked accounts can't refer each other.
+
+## Money report (/moneyreport)
+
+Once a day the plugin adds up every known player's balance and stores a snapshot (total, accounts holding money, share
+held by the richest 10). `/moneyreport` (`fadedrun.moneyreport`) shows the last 8 days with day-on-day change;
+`/moneyreport now` retakes today's snapshot. Each Monday the weekly change is written to the console.

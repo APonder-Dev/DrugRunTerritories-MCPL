@@ -33,6 +33,14 @@ public final class DailyStreakService implements Listener {
     private final Executor mainThread;
     private final Logger logger;
     private final java.util.Map<UUID, Integer> streaks = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Address hash -> "day:player" of the account that took today's reward from that connection. */
+    private final java.util.Map<String, String> claimedFrom = new java.util.concurrent.ConcurrentHashMap<>();
+    private volatile AltWatch alts;
+
+    /** With alt watch on, only one account per connection gets the daily reward each day. */
+    public void altWatch(AltWatch alts) {
+        this.alts = alts;
+    }
 
     public DailyStreakService(DataStore store, Supplier<StreetsSettings> settings, Messages messages, Executor mainThread, Logger logger) {
         this.store = store;
@@ -109,6 +117,21 @@ public final class DailyStreakService implements Listener {
         Player player = Bukkit.getPlayer(id);
         if (player == null) {
             return;
+        }
+        AltWatch watch = alts;
+        String hash = watch == null ? null : watch.hashOf(player);
+        if (hash != null) {
+            String today = LocalDate.now().toEpochDay() + ":";
+            String mine = today + id;
+            String first = claimedFrom.putIfAbsent(hash, mine);
+            if (first != null && !first.equals(mine)) {
+                if (first.startsWith(today)) {
+                    messages.send(player, "daily.shared-connection");
+                    return;
+                }
+                claimedFrom.put(hash, mine);
+            }
+            if (claimedFrom.size() > 10_000) claimedFrom.clear();
         }
         List<List<String>> days = settings.get().dailyRewards();
         int day = (streak - 1) % days.size() + 1;

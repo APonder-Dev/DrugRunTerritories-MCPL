@@ -94,6 +94,12 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
     private volatile dev.aponder.fadedrun.territories.fund.SeasonFund.Settings fundSettings;
     private volatile dev.aponder.fadedrun.territories.streets.StashHunt.Settings stashSettings;
     private volatile dev.aponder.fadedrun.territories.streets.FoundersService.Settings founderSettings;
+    private volatile dev.aponder.fadedrun.territories.streets.AltWatch.Settings altSettings;
+    private volatile dev.aponder.fadedrun.territories.streets.ReferralService.Settings referralSettings;
+    private volatile dev.aponder.fadedrun.territories.streets.FirstJoinWelcome.Settings firstJoinSettings;
+    private dev.aponder.fadedrun.territories.streets.ReferralService referrals;
+    private dev.aponder.fadedrun.territories.fund.MoneyReport moneyReport;
+    private volatile dev.aponder.fadedrun.territories.season.FactionAlembic.Settings alembicSettings;
     private dev.aponder.fadedrun.territories.streets.StashHunt stashHunt;
     private dev.aponder.fadedrun.territories.streets.StreetRep streetRep;
     private volatile dev.aponder.fadedrun.territories.streets.StreetRep.Settings repSettings;
@@ -289,7 +295,8 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
             FadedLabIntegration.setStreetRep(this, streetRep);
         }
         if (fadedLabActive && FadedLabIntegration.hasHeatApi()) {
-            FadedLabIntegration.setHeat(this, factions, territories, loadYaml("streets.yml", true).getConfigurationSection("heat"));
+            FadedLabIntegration.setHeat(this, factions, territories, loadYaml("streets.yml", true).getConfigurationSection("heat"),
+                    streets.bountiesEnabled() ? bountyService : null);
         }
         TerritoryPlaceholders.hookRep(streetRep);
         turfSettings = dev.aponder.fadedrun.territories.season.TurfWars.Settings.from(loadYaml("turfwars.yml", true));
@@ -303,6 +310,8 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         pm.registerEvents(contracts, this);
         territories.addListener(contracts);
         contracts.loadOnline();
+        final dev.aponder.fadedrun.territories.season.Contracts bountyContracts = contracts;
+        bountyService.onClaim(killer -> bountyContracts.record(killer, dev.aponder.fadedrun.territories.season.Contracts.Type.ARRESTS, 1, null));
         registerCommand("contracts", "This week's contracts", List.of("contract", "weekly"), contracts);
         final dev.aponder.fadedrun.territories.season.Contracts contractsRef = contracts;
         stashHunt.onFind(id -> contractsRef.record(id, dev.aponder.fadedrun.territories.season.Contracts.Type.STASHES, 1, null));
@@ -326,6 +335,31 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         founders.load();
         pm.registerEvents(founders, this);
         registerCommand("founders", "Season founders window", List.of(), founders);
+        // New players, referrals, alt watch and the money supply report
+        YamlConfiguration streetsYaml = loadYaml("streets.yml", true);
+        altSettings = altSettings(streetsYaml);
+        referralSettings = referralSettings(streetsYaml);
+        firstJoinSettings = firstJoinSettings(streetsYaml);
+        dev.aponder.fadedrun.territories.streets.AltWatch altWatch = new dev.aponder.fadedrun.territories.streets.AltWatch(
+                dataStore, () -> altSettings, factions, messages, mainThread, getLogger(), getDataFolder().toPath());
+        pm.registerEvents(altWatch, this);
+        registerCommand("alts", "Accounts that share a connection (staff)", List.of(), altWatch);
+        dailyStreaks.altWatch(altWatch);
+        referrals = new dev.aponder.fadedrun.territories.streets.ReferralService(dataStore, () -> referralSettings, altWatch,
+                messages, mainThread, getLogger());
+        pm.registerEvents(referrals, this);
+        registerCommand("refer", "Name the player who invited you", List.of("referrals", "invite"), referrals);
+        pm.registerEvents(new dev.aponder.fadedrun.territories.streets.FirstJoinWelcome(this, () -> firstJoinSettings, getLogger()), this);
+        moneyReport = new dev.aponder.fadedrun.territories.fund.MoneyReport(dataStore, () -> economy, messages, mainThread, getLogger());
+        registerCommand("moneyreport", "Money supply over the last week (staff)", List.of(), moneyReport);
+        if (fadedLabActive && FadedLabIntegration.hasRefineApi()) {
+            alembicSettings = dev.aponder.fadedrun.territories.season.FactionAlembic.Settings.from(loadYaml("alembic.yml", true));
+            dev.aponder.fadedrun.territories.season.FactionAlembic alembic = new dev.aponder.fadedrun.territories.season.FactionAlembic(
+                    dataStore, () -> alembicSettings, factions, () -> economy, FadedLabIntegration::itemId, messages, mainThread, getLogger());
+            alembic.load();
+            registerCommand("alembic", "Your faction's Alembic lab upgrade", List.of(), alembic);
+            FadedLabIntegration.setAlembic(this);
+        }
         families.setBalances(id -> economy == null ? 0 : economy.balance(id));
         TerritoryPlaceholders.hookExtras(stashHunt, id -> economy == null ? 0 : economy.balance(id));
         TerritoryPlaceholders.hook(families, streets.bountiesEnabled() ? bountyService : null, dailyStreaks,
@@ -362,6 +396,8 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
             display.update();
         }, interval, interval));
         tasks.add(getServer().getScheduler().runTaskTimer(this, income::tick, 20L * 30, 20L * 30));
+        if (referrals != null) tasks.add(getServer().getScheduler().runTaskTimer(this, referrals::tick, 20L * 60, 20L * 60));
+        if (moneyReport != null) tasks.add(getServer().getScheduler().runTaskTimer(this, moneyReport::snapshotIfDue, 20L * 90, 20L * 60 * 30));
         tasks.add(getServer().getScheduler().runTaskTimer(this, progression::flush, 20L * 5, 20L * 5));
         if (families != null) {
             tasks.add(getServer().getScheduler().runTaskTimer(this, () -> {
@@ -489,6 +525,12 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         fundSettings = dev.aponder.fadedrun.territories.fund.SeasonFund.Settings.from(loadYaml("fund.yml", true));
         stashSettings = dev.aponder.fadedrun.territories.streets.StashHunt.Settings.from(loadYaml("stashes.yml", true));
         founderSettings = founderSettings(loadYaml("streets.yml", true));
+        altSettings = altSettings(loadYaml("streets.yml", true));
+        referralSettings = referralSettings(loadYaml("streets.yml", true));
+        firstJoinSettings = firstJoinSettings(loadYaml("streets.yml", true));
+        if (alembicSettings != null) {
+            alembicSettings = dev.aponder.fadedrun.territories.season.FactionAlembic.Settings.from(loadYaml("alembic.yml", true));
+        }
         repSettings = dev.aponder.fadedrun.territories.streets.StreetRep.Settings.from(loadYaml("streets.yml", true));
         raidAlertSettings = dev.aponder.fadedrun.territories.raid.RaidAlerts.Settings.from(loadYaml("streets.yml", true));
         if (fadedLabActive && FadedLabIntegration.hasHeatApi()) {
@@ -549,6 +591,22 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         return new dev.aponder.fadedrun.territories.streets.ClaimFlightLock.Settings(
                 y.getBoolean("claim-flight.enabled", false), y.getBoolean("claim-flight.allow-allies", false),
                 java.util.Set.copyOf(y.getStringList("claim-flight.worlds")));
+    }
+
+    private static dev.aponder.fadedrun.territories.streets.AltWatch.Settings altSettings(YamlConfiguration y) {
+        return new dev.aponder.fadedrun.territories.streets.AltWatch.Settings(y.getBoolean("alt-watch.enabled", true),
+                Math.max(1, y.getInt("alt-watch.days", 30)), y.getBoolean("alt-watch.alert-staff", true));
+    }
+
+    private static dev.aponder.fadedrun.territories.streets.ReferralService.Settings referralSettings(YamlConfiguration y) {
+        return new dev.aponder.fadedrun.territories.streets.ReferralService.Settings(y.getBoolean("referrals.enabled", true),
+                Math.max(0.1, y.getDouble("referrals.max-hours-to-refer", 2)), Math.max(0.1, y.getDouble("referrals.hours-needed", 5)),
+                y.getStringList("referrals.new-player-commands"), y.getStringList("referrals.referrer-commands"));
+    }
+
+    private static dev.aponder.fadedrun.territories.streets.FirstJoinWelcome.Settings firstJoinSettings(YamlConfiguration y) {
+        return new dev.aponder.fadedrun.territories.streets.FirstJoinWelcome.Settings(y.getBoolean("first-join.enabled", true),
+                y.getInt("first-join.delay-seconds", 3), y.getStringList("first-join.commands"));
     }
 
     private static dev.aponder.fadedrun.territories.streets.FoundersService.Settings founderSettings(YamlConfiguration y) {

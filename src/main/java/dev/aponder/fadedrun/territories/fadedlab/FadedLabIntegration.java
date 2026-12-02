@@ -59,12 +59,13 @@ public final class FadedLabIntegration {
         Bukkit.getServicesManager().register(ModifierProvider.class, hooks, owner, ServicePriority.Normal);
     }
 
-    private static volatile HeatHooks.Settings heatSettings = new HeatHooks.Settings(true, 30, 0, true);
+    private static volatile HeatHooks.Settings heatSettings = heatSettings(null);
 
     /** @return whether the installed FadedLab has Heat (the HeatSafehouse API and FadedLabAPI.addHeat) */
     public static boolean hasHeatApi() {
         try {
             Class.forName("dev.aponder.fadedlab.api.heat.HeatSafehouse", false, FadedLabIntegration.class.getClassLoader());
+            Class.forName("dev.aponder.fadedlab.api.event.HeatChangeEvent", false, FadedLabIntegration.class.getClassLoader());
             return true;
         } catch (ClassNotFoundException | LinkageError e) {
             return false;
@@ -72,21 +73,58 @@ public final class FadedLabIntegration {
     }
 
     /**
-     * Heat from turf: vault raids (and optionally captures) add Heat to the crew in the region, and a player's own
-     * faction land is a safehouse. Settings come from streets.yml {@code heat}; call {@link #reloadHeat} on reload.
+     * Heat and turf: vault raids add Heat to the crew in the vault, a player's own faction land is a safehouse (faster
+     * with a Safehouse boost), Most Wanted puts a server bounty on the player, and arrests and chase escapes count for
+     * weekly contracts. Settings come from streets.yml {@code heat}; call {@link #reloadHeat} on reload.
+     *
+     * @param bounties the bounty service, or null when bounties are off
      */
     public static void setHeat(Plugin owner, FactionProvider factions, TerritoryService territories,
-                               org.bukkit.configuration.ConfigurationSection section) {
+                               org.bukkit.configuration.ConfigurationSection section,
+                               dev.aponder.fadedrun.territories.streets.BountyService bounties) {
         reloadHeat(section);
-        HeatHooks hooks = new HeatHooks(factions, () -> heatSettings);
+        HeatHooks hooks = new HeatHooks(factions, () -> heatSettings, () -> bounties);
         territories.addListener(hooks);
+        Bukkit.getPluginManager().registerEvents(hooks, owner);
         Bukkit.getServicesManager().register(dev.aponder.fadedlab.api.heat.HeatSafehouse.class, hooks, owner, ServicePriority.Normal);
     }
 
     public static void reloadHeat(org.bukkit.configuration.ConfigurationSection s) {
-        heatSettings = s == null ? new HeatHooks.Settings(true, 30, 0, true)
-                : new HeatHooks.Settings(s.getBoolean("enabled", true), s.getDouble("vault-raid", 30),
-                        s.getDouble("capture", 0), s.getBoolean("own-land-safehouse", true));
+        heatSettings = heatSettings(s);
+    }
+
+    private static HeatHooks.Settings heatSettings(org.bukkit.configuration.ConfigurationSection s) {
+        if (s == null) return new HeatHooks.Settings(true, 30, 0, true, 5, 25_000, 12 * 3_600_000L, 3);
+        long cooldown;
+        try {
+            cooldown = java.time.Duration.parse("PT" + s.getString("most-wanted-bounty.cooldown", "12h").toUpperCase(java.util.Locale.ROOT)).toMillis();
+        } catch (RuntimeException e) {
+            cooldown = 12 * 3_600_000L;
+        }
+        return new HeatHooks.Settings(s.getBoolean("enabled", true), s.getDouble("vault-raid", 30), s.getDouble("capture", 0),
+                s.getBoolean("own-land-safehouse", true), s.getInt("most-wanted-bounty.stars", 5),
+                s.getDouble("most-wanted-bounty.amount", 25_000), cooldown, s.getInt("escape-min-stars", 3));
+    }
+
+    /** @return whether the installed FadedLab can take a refine bonus from providers (Alembic) */
+    public static boolean hasRefineApi() {
+        try {
+            dev.aponder.fadedlab.api.modifier.ModifierProvider.class.getMethod("refineBonus",
+                    dev.aponder.fadedlab.station.Station.class, dev.aponder.fadedlab.station.StationRecipe.class);
+            return true;
+        } catch (NoSuchMethodException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /** Registers the faction Alembic's station effects. */
+    public static void setAlembic(Plugin owner) {
+        Bukkit.getServicesManager().register(ModifierProvider.class, new AlembicModifier(), owner, ServicePriority.Normal);
+    }
+
+    /** FadedLab item id of a stack, or null. */
+    public static String itemId(org.bukkit.inventory.ItemStack stack) {
+        return dev.aponder.fadedlab.api.FadedLabAPI.getItemId(stack);
     }
 
     public static boolean hasExtendedApi() {

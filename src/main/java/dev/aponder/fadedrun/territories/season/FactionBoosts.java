@@ -38,7 +38,9 @@ import org.bukkit.entity.Player;
  */
 public final class FactionBoosts implements BasicCommand {
 
-    public enum Kind { GROW, PROCESS, SELL }
+    public enum Kind { GROW, PROCESS, SELL,
+        /** FadedLab Heat cools off faster on the faction's land (on top of heat.decay.safehouse-multiplier). */
+        SAFEHOUSE }
 
     public record Boost(Kind kind, String name, double multiplier, int minutes, double cost) {
     }

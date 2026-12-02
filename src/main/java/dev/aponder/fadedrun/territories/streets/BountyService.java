@@ -49,6 +49,8 @@ public final class BountyService implements Listener, BasicCommand {
     private final Executor mainThread;
     private final Logger logger;
     private final Map<UUID, Double> bounties = new ConcurrentHashMap<>();
+    /** Called with the killer when a bounty is claimed (contract progress). */
+    private volatile java.util.function.Consumer<UUID> onClaim = id -> { };
 
     public BountyService(DataStore store, Supplier<EconomyGateway> economy, Supplier<StreetsSettings> settings,
                          LootKeyFactionPolicy policy, Messages messages, Executor mainThread, Logger logger) {
@@ -84,6 +86,31 @@ public final class BountyService implements Listener, BasicCommand {
         List<Map.Entry<UUID, Double>> all = new ArrayList<>(bounties.entrySet());
         all.sort(Map.Entry.<UUID, Double>comparingByValue(Comparator.reverseOrder()));
         return n >= 1 && n <= all.size() ? all.get(n - 1) : null;
+    }
+
+    public void onClaim(java.util.function.Consumer<UUID> callback) {
+        this.onClaim = callback == null ? id -> { } : callback;
+    }
+
+    /**
+     * Adds a server-funded bounty (no tax, nobody pays), for example when a player reaches Most Wanted, and announces
+     * it. The amount adds to any bounty already on the player.
+     */
+    public void addServerBounty(UUID target, String name, double amount) {
+        if (!(amount > 0) || Double.isInfinite(amount)) return;
+        double total = bountyOn(target) + amount;
+        bounties.put(target, total);
+        save(target, total);
+        EconomyGateway eco = economy.get();
+        Bukkit.getServer().sendMessage(messages.get("bounty.most-wanted", Messages.text("player", name),
+                Messages.text("amount", eco.format(amount)), Messages.text("total", eco.format(total))));
+    }
+
+    /** Whether two players connect from the same address (an alt): such kills never cash a bounty. */
+    static boolean sameAddress(Player a, Player b) {
+        java.net.InetSocketAddress x = a.getAddress();
+        java.net.InetSocketAddress y = b.getAddress();
+        return x != null && y != null && x.getAddress() != null && x.getAddress().equals(y.getAddress());
     }
 
     public double bountyOn(UUID player) {
@@ -126,12 +153,18 @@ public final class BountyService implements Listener, BasicCommand {
         if (!decision.allowed()) {
             return;
         }
+        if (sameAddress(killer, victim)) {
+            messages.send(killer, "bounty.same-address");
+            logger.info("Bounty on " + victim.getName() + " not paid to " + killer.getName() + ": same IP address");
+            return;
+        }
         if (!economy.get().deposit(killer.getUniqueId(), amount)) {
             logger.warning("Could not pay the bounty on " + victim.getName() + " to " + killer.getName() + "; it stays open");
             return;
         }
         bounties.remove(victim.getUniqueId());
         save(victim.getUniqueId(), 0);
+        onClaim.accept(killer.getUniqueId());
         String money = economy.get().format(amount);
         Bukkit.getServer().sendMessage(messages.get("bounty.claimed", Messages.text("killer", killer.getName()),
                 Messages.text("victim", victim.getName()), Messages.text("amount", money)));

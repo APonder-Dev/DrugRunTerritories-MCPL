@@ -7,3 +7,4 @@ boosts:
   grow:    { name: "<green>Grow Boost</green>",    multiplier: 1.25, minutes: 60, cost: 75000 }
   process: { name: "<light_purple>Lab Boost</light_purple>", multiplier: 1.25, minutes: 60, cost: 60000 }
   sell:    { name: "<gold>Street Price Boost</gold>", multiplier: 1.10, minutes: 60, cost: 100000 }
+  safehouse: { name: "<dark_aqua>Safehouse Boost</dark_aqua>", multiplier: 2.0, minutes: 60, cost: 50000 }   # FadedLab Heat cools 2x faster on your land

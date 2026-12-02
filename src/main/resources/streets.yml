@@ -64,3 +64,40 @@ heat:
   vault-raid: 30
   capture: 0
   own-land-safehouse: true
+  # Reaching this many stars puts a city bounty on the player (not taxed, nobody pays), at most once per cooldown.
+  most-wanted-bounty:
+    stars: 5
+    amount: 25000
+    cooldown: 12h
+  escape-min-stars: 3        # HEAT_ESCAPES contracts: cooling off from a chase of at least this many stars
+
+# First join: console commands a few seconds after a player's very first join (%player%).
+# PvP protection for new players is PvPManager's newbie protection; the first-hour reward is a milestone.
+first-join:
+  enabled: true
+  delay-seconds: 3
+  commands:
+    - "dm open guide %player%"
+
+# Referrals: /refer <player> during your first max-hours-to-refer hours names who invited you. When you have played
+# hours-needed hours, both of you get rewards (the referrer on their next join if offline). Accounts that share a
+# connection (alt-watch) can't refer each other.
+referrals:
+  enabled: true
+  max-hours-to-refer: 2
+  hours-needed: 5
+  new-player-commands:
+    - "eco give %player% 10000"
+    - "cr give to %player% rare 1"
+  referrer-commands:
+    - "eco give %player% 25000"
+    - "cr give to %player% epic 1"
+
+# Alt watch: remembers which accounts share a connection (salted hash, never the address). Staff with
+# fadedrun.altwatch are told when a player joins from a connection another account used in the last <days> days;
+# /alts <player> lists them. Bounties aren't paid between accounts on one connection, only one account per connection
+# gets the daily streak reward each day, and linked accounts can't refer each other.
+alt-watch:
+  enabled: true
+  days: 30
+  alert-staff: true
