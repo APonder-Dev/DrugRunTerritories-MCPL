@@ -288,6 +288,9 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         if (fadedLabActive && FadedLabIntegration.hasExtendedApi()) {
             FadedLabIntegration.setStreetRep(this, streetRep);
         }
+        if (fadedLabActive && FadedLabIntegration.hasHeatApi()) {
+            FadedLabIntegration.setHeat(this, factions, territories, loadYaml("streets.yml", true).getConfigurationSection("heat"));
+        }
         TerritoryPlaceholders.hookRep(streetRep);
         turfSettings = dev.aponder.fadedrun.territories.season.TurfWars.Settings.from(loadYaml("turfwars.yml", true));
         turfWars = new dev.aponder.fadedrun.territories.season.TurfWars(() -> turfSettings, factions, messages, getLogger());
@@ -488,6 +491,9 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         founderSettings = founderSettings(loadYaml("streets.yml", true));
         repSettings = dev.aponder.fadedrun.territories.streets.StreetRep.Settings.from(loadYaml("streets.yml", true));
         raidAlertSettings = dev.aponder.fadedrun.territories.raid.RaidAlerts.Settings.from(loadYaml("streets.yml", true));
+        if (fadedLabActive && FadedLabIntegration.hasHeatApi()) {
+            FadedLabIntegration.reloadHeat(loadYaml("streets.yml", true).getConfigurationSection("heat"));
+        }
         turfSettings = dev.aponder.fadedrun.territories.season.TurfWars.Settings.from(loadYaml("turfwars.yml", true));
         contractSettings = dev.aponder.fadedrun.territories.season.Contracts.Settings.from(loadYaml("contracts.yml", true));
         milestoneSettings = dev.aponder.fadedrun.territories.season.Milestones.Settings.from(loadYaml("milestones.yml", true));

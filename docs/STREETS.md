@@ -69,3 +69,9 @@ A personal reputation for the street game, separate from faction reputation.
 When an explosion actually breaks blocks in a faction claim (after every protection plugin has had its say), the
 faction's online members get a chat alert with the location and a bell sound. Alerts are limited to one per
 faction every `cooldown-seconds`.
+
+## Heat (streets.yml heat)
+
+Needs a FadedLab with Heat. When a vault is cracked, members of the capturing faction standing in its region gain
+`vault-raid` Heat (30); `capture` adds Heat for ordinary captures (0 = off). With `own-land-safehouse`, a player's own
+faction land is a safehouse where Heat cools off faster (FadedLab `heat.decay.safehouse-multiplier`).

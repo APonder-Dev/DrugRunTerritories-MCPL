@@ -55,3 +55,12 @@ reputation:
 raid-alerts:
   enabled: true
   cooldown-seconds: 60
+
+# FadedLab Heat (needs a FadedLab with Heat). The crew standing in a vault when it's cracked gains vault-raid Heat;
+# capture adds Heat for ordinary captures (0 = off). Your own faction land is a safehouse: Heat cools off faster there
+# (FadedLab config.yml heat.decay.safehouse-multiplier).
+heat:
+  enabled: true
+  vault-raid: 30
+  capture: 0
+  own-land-safehouse: true

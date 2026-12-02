@@ -59,6 +59,36 @@ public final class FadedLabIntegration {
         Bukkit.getServicesManager().register(ModifierProvider.class, hooks, owner, ServicePriority.Normal);
     }
 
+    private static volatile HeatHooks.Settings heatSettings = new HeatHooks.Settings(true, 30, 0, true);
+
+    /** @return whether the installed FadedLab has Heat (the HeatSafehouse API and FadedLabAPI.addHeat) */
+    public static boolean hasHeatApi() {
+        try {
+            Class.forName("dev.aponder.fadedlab.api.heat.HeatSafehouse", false, FadedLabIntegration.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /**
+     * Heat from turf: vault raids (and optionally captures) add Heat to the crew in the region, and a player's own
+     * faction land is a safehouse. Settings come from streets.yml {@code heat}; call {@link #reloadHeat} on reload.
+     */
+    public static void setHeat(Plugin owner, FactionProvider factions, TerritoryService territories,
+                               org.bukkit.configuration.ConfigurationSection section) {
+        reloadHeat(section);
+        HeatHooks hooks = new HeatHooks(factions, () -> heatSettings);
+        territories.addListener(hooks);
+        Bukkit.getServicesManager().register(dev.aponder.fadedlab.api.heat.HeatSafehouse.class, hooks, owner, ServicePriority.Normal);
+    }
+
+    public static void reloadHeat(org.bukkit.configuration.ConfigurationSection s) {
+        heatSettings = s == null ? new HeatHooks.Settings(true, 30, 0, true)
+                : new HeatHooks.Settings(s.getBoolean("enabled", true), s.getDouble("vault-raid", 30),
+                        s.getDouble("capture", 0), s.getBoolean("own-land-safehouse", true));
+    }
+
     public static boolean hasExtendedApi() {
         ClassLoader loader = FadedLabIntegration.class.getClassLoader();
         for (String name : new String[] {"dev.aponder.fadedlab.api.modifier.ModifierProvider",
