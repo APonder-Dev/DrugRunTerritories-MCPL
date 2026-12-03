@@ -61,6 +61,28 @@ public final class FadedLabIntegration {
 
     private static volatile HeatHooks.Settings heatSettings = heatSettings(null);
 
+    /** @return whether the installed FadedLab has NPC Warden patrols (the PatrolZones API and FadedLabAPI.dispatchPatrol) */
+    public static boolean hasPatrolApi() {
+        try {
+            Class.forName("dev.aponder.fadedlab.api.heat.PatrolZones", false, FadedLabIntegration.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /** Keeps NPC patrols out of duels, the mob arena, event worlds, boss raids and Turf War territories. */
+    public static void setPatrolZones(Plugin owner, FactionProvider factions, TerritoryService territories,
+                                      dev.aponder.fadedrun.territories.season.TurfWars turfWars,
+                                      dev.aponder.fadedrun.territories.season.BossRaid bossRaid,
+                                      dev.aponder.fadedrun.territories.streets.DuelService duels,
+                                      dev.aponder.fadedrun.territories.events.MobArena mobArena,
+                                      dev.aponder.fadedrun.territories.events.EventWorlds eventWorlds) {
+        Bukkit.getServicesManager().register(dev.aponder.fadedlab.api.heat.PatrolZones.class,
+                new PatrolZoneHooks(factions, territories, turfWars, bossRaid, duels, mobArena, eventWorlds),
+                owner, ServicePriority.Normal);
+    }
+
     /** @return whether the installed FadedLab has Heat (the HeatSafehouse API and FadedLabAPI.addHeat) */
     public static boolean hasHeatApi() {
         try {

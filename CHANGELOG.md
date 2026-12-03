@@ -5,6 +5,9 @@ All notable changes to FadedTerritories. Versions follow [Semantic Versioning](h
 ## [0.1.0-SNAPSHOT] - 2026-11-24
 
 ### Added (Season 5)
+- NPC Warden patrol zones: FadedLab patrols leave players alone in duels, the mob arena, event worlds, near a running
+  boss raid and in territories during a Turf War, and never spawn in faction land or safe zones. An informant tip sends
+  a patrol when no Warden is on duty.
 - Event worlds, mob arena and parkour (docs/EVENTS.md): Abandoned City opens every weekend as a PvP loot zone with
   supply crates, roaming mutants and double family kill points (`/abandoned`); the PvP Map opens for tournaments
   (`/eventworld`); a wave-based mob arena on the four Season 3 arenas (`/ma`) paying per wave and frontier

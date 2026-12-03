@@ -433,6 +433,9 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         mobArena = new dev.aponder.fadedrun.territories.events.MobArena(() -> mobArenaSettings, messages, getLogger(), getDataFolder());
         pm.registerEvents(mobArena, this);
         registerCommand("mobarena", "The mob arena: survive the waves", List.of("ma"), mobArena);
+        if (fadedLabActive && FadedLabIntegration.hasPatrolApi()) {
+            FadedLabIntegration.setPatrolZones(this, factions, territories, turfWars, bossRaid, duels, mobArena, eventWorlds);
+        }
         loadYaml("parkour.yml", false); // writes the bundled courses on first run; players' edits are kept after that
         parkour = new dev.aponder.fadedrun.territories.events.Parkour(getDataFolder(), () -> loadYaml("parkour.yml", false), messages, getLogger());
         pm.registerEvents(parkour, this);

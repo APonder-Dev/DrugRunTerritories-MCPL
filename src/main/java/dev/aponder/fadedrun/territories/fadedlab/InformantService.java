@@ -210,10 +210,19 @@ public final class InformantService implements BasicCommand {
             int acc = Math.max(1, s.accuracy());
             String x = String.valueOf(Math.round(l.getX() / acc) * acc);
             String z = String.valueOf(Math.round(l.getZ() / acc) * acc);
+            boolean anyWarden = false;
             for (Player w : Bukkit.getOnlinePlayers()) {
                 if (FadedLabAPI.isOnDuty(w)) {
+                    anyWarden = true;
                     messages.send(w, "informant.warden", Messages.text("player", t.getName()), Messages.text("x", x),
                             Messages.text("z", z), Messages.text("world", l.getWorld().getName()));
+                }
+            }
+            if (!anyWarden) {
+                try {
+                    FadedLabAPI.dispatchPatrol(t, "tip"); // no Warden on duty: an NPC patrol answers the tip
+                } catch (LinkageError ignored) {
+                    // older FadedLab without patrols
                 }
             }
         })).exceptionally(e -> {

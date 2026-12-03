@@ -59,7 +59,7 @@ A DeluxeMenus example using these is in `examples/deluxemenus-territories.yml`.
 
 | Command | Permission | What it does |
 |---|---|---|
-| `/tip <player>` | - | Pay an informant to tip off the Wardens (near an informant spot) |
+| `/tip <player>` | - | Pay an informant to tip off the Wardens (near an informant spot); with no Warden on duty an NPC patrol responds |
 | `/tip setspot`, `/tip removespot` | `fadedrun.informants.admin` | Place or remove an informant spot |
 | `/duel <player>`, `/duel accept\|deny\|leave` | - | Ranked 1v1 duels, nothing lost |
 | `/duel top`, `/duel stats [player]` | - | Duel ladder and ratings |

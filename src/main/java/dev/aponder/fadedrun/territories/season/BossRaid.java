@@ -107,6 +107,12 @@ public final class BossRaid implements Listener, BasicCommand {
         return b != null && b.isValid() && !b.isDead();
     }
 
+    /** Where the raid boss is now, or null when no raid is running. */
+    public org.bukkit.Location bossLocation() {
+        LivingEntity b = boss;
+        return b != null && b.isValid() && !b.isDead() ? b.getLocation() : null;
+    }
+
     /** Runs every 20 seconds: warnings, the scheduled start, and the time limit. */
     public void tick() {
         Settings s = settings.get();

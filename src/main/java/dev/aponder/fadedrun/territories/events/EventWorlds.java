@@ -171,6 +171,16 @@ public final class EventWorlds implements Listener, BasicCommand {
     }
 
     /** The family kill multiplier at a place: an open event world's, otherwise 1. */
+    /** Whether this world is one of the event worlds (Abandoned City, PvP Map, Arenas, Mob Arena). */
+    public boolean isEventWorld(String worldName) {
+        Settings s = settings.get();
+        if (s == null || worldName == null) return false;
+        for (EventWorld w : s.worlds().values()) {
+            if (worldName.equalsIgnoreCase(w.world())) return true;
+        }
+        return false;
+    }
+
     public double killMultiplier(Location l) {
         if (!settings.get().enabled() || l == null) return 1;
         EventWorld w = byWorld(l.getWorld());
