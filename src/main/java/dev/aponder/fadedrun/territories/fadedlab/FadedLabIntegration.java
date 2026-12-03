@@ -142,6 +142,31 @@ public final class FadedLabIntegration {
         return w;
     }
 
+    /** Informants ({@code /tip}). Returns the command to register. */
+    public static io.papermc.paper.command.brigadier.BasicCommand informants(FactionProvider factions,
+            Supplier<InformantService.Settings> settings, Supplier<dev.aponder.fadedrun.territories.economy.EconomyGateway> economy,
+            dev.aponder.fadedrun.territories.streets.AltWatch alts, Messages messages, java.util.concurrent.Executor mainThread,
+            Logger logger, java.io.File dataFolder) {
+        return new InformantService(factions, settings, economy, alts, messages, mainThread, logger, dataFolder);
+    }
+
+    /** Adds FadedLab Heat (boss raid rewards). */
+    public static void addHeat(Player player, double amount, String reason) {
+        dev.aponder.fadedlab.api.FadedLabAPI.addHeat(player, amount, reason);
+    }
+
+    /** Players who can't start a duel: jailed, wanted (in a chase), or a Warden on duty. */
+    public static java.util.function.Predicate<Player> duelBusy() {
+        return p -> {
+            try {
+                return dev.aponder.fadedlab.api.FadedLabAPI.isJailed(p) || dev.aponder.fadedlab.api.FadedLabAPI.getHeatStars(p) > 0
+                        || dev.aponder.fadedlab.api.FadedLabAPI.isOnDuty(p);
+            } catch (LinkageError | RuntimeException e) {
+                return false;
+            }
+        };
+    }
+
     /** Feeds dealer money, arrests, peak Heat and lab jobs into the season recap. */
     public static void setRecap(Plugin owner, dev.aponder.fadedrun.territories.season.SeasonRecap recap) {
         Bukkit.getPluginManager().registerEvents(new RecapHooks(recap), owner);

@@ -5,6 +5,10 @@ All notable changes to FadedTerritories. Versions follow [Semantic Versioning](h
 ## [0.1.0-SNAPSHOT] - 2026-11-24
 
 ### Added (Season 5)
+- Informants, duels, reports and the weekly boss raid (docs/STREETS.md, docs/SEASON.md): `/tip <player>` at an
+  informant spot pays to give a rival Heat and tell Wardens on duty where they are; `/duel <player>` ranked 1v1s in your
+  own gear with nothing lost, an Elo ladder (`/duel top`) and season rewards; `/report` and `/appeal` tickets with a
+  staff queue (`/reports`); a Sunday boss raid (`bossraid.yml`, `/bossraid`) with rewards by faction damage. Migration 11.
 - New players and integrity (docs/STREETS.md): first-join commands, referrals (`/refer`), alt watch (`/alts`, salted
   address hashes; no bounties, daily rewards or referrals between linked accounts) and the daily money report
   (`/moneyreport`). Migration 9.

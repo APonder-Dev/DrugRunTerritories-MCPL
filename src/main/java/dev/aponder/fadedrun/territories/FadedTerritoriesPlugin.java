@@ -104,6 +104,12 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
     private volatile dev.aponder.fadedrun.territories.streets.TransferFee.Settings transferFeeSettings;
     private volatile dev.aponder.fadedrun.territories.season.SeasonRecap.Settings recapSettings;
     private dev.aponder.fadedrun.territories.season.SeasonRecap recap;
+    private volatile dev.aponder.fadedrun.territories.fadedlab.InformantService.Settings informantSettings;
+    private volatile dev.aponder.fadedrun.territories.season.BossRaid.Settings bossSettings;
+    private volatile dev.aponder.fadedrun.territories.streets.DuelService.Settings duelSettings;
+    private volatile dev.aponder.fadedrun.territories.streets.ReportService.Settings reportSettings;
+    private dev.aponder.fadedrun.territories.season.BossRaid bossRaid;
+    private dev.aponder.fadedrun.territories.streets.DuelService duels;
     private dev.aponder.fadedrun.territories.streets.StashHunt stashHunt;
     private dev.aponder.fadedrun.territories.streets.StreetRep streetRep;
     private volatile dev.aponder.fadedrun.territories.streets.StreetRep.Settings repSettings;
@@ -382,7 +388,40 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         if (fadedLabActive && FadedLabIntegration.hasExtendedApi() && FadedLabIntegration.hasHeatApi()) {
             FadedLabIntegration.setRecap(this, recap);
         }
-        families.onSeasonEnd(recap::endSeason);
+        // Informants, the weekly boss raid, duels and reports
+        informantSettings = informantSettings(streetsYaml);
+        if (fadedLabActive && FadedLabIntegration.hasWarrantApi()) {
+            registerCommand("tip", "Tip off the Wardens about a player (at an informant)", List.of("informant", "snitch"),
+                    FadedLabIntegration.informants(factions, () -> informantSettings, () -> economy, altWatch, messages, mainThread,
+                            getLogger(), getDataFolder()));
+        }
+        bossSettings = bossSettings(loadYaml("bossraid.yml", true));
+        final boolean heatHooks = fadedLabActive && FadedLabIntegration.hasHeatApi();
+        bossRaid = new dev.aponder.fadedrun.territories.season.BossRaid(() -> bossSettings, factions, messages, getLogger(),
+                (p, amount) -> {
+                    if (heatHooks) FadedLabIntegration.addHeat(p, amount, "boss-raid");
+                });
+        pm.registerEvents(bossRaid, this);
+        registerCommand("bossraid", "The weekly boss raid", List.of("raidboss"), bossRaid);
+        duelSettings = duelSettings(streetsYaml);
+        duels = new dev.aponder.fadedrun.territories.streets.DuelService(this, dataStore, () -> duelSettings, altWatch,
+                fadedLabActive && FadedLabIntegration.hasWarrantApi() ? FadedLabIntegration.duelBusy() : p -> false,
+                messages, mainThread, getLogger());
+        duels.load();
+        pm.registerEvents(duels, this);
+        registerCommand("duel", "Challenge a player to a duel", List.of("duels", "1v1"), duels);
+        reportSettings = reportSettings(streetsYaml);
+        dev.aponder.fadedrun.territories.streets.ReportService reports = new dev.aponder.fadedrun.territories.streets.ReportService(
+                dataStore, () -> reportSettings, messages, mainThread, getLogger());
+        pm.registerEvents(reports, this);
+        registerCommand("report", "Report a player to staff", List.of(), reports.reportCommand());
+        registerCommand("appeal", "Ask staff to look at a punishment", List.of(), reports.appealCommand());
+        registerCommand("reports", "Staff report queue", List.of("tickets"), reports.staffCommand());
+        final dev.aponder.fadedrun.territories.streets.DuelService duelsRef = duels;
+        families.onSeasonEnd(name -> {
+            recap.endSeason(name);
+            duelsRef.endSeason(name);
+        });
         families.setBalances(id -> economy == null ? 0 : economy.balance(id));
         TerritoryPlaceholders.hookExtras(stashHunt, id -> economy == null ? 0 : economy.balance(id));
         TerritoryPlaceholders.hook(families, streets.bountiesEnabled() ? bountyService : null, dailyStreaks,
@@ -420,6 +459,8 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         }, interval, interval));
         tasks.add(getServer().getScheduler().runTaskTimer(this, income::tick, 20L * 30, 20L * 30));
         if (referrals != null) tasks.add(getServer().getScheduler().runTaskTimer(this, referrals::tick, 20L * 60, 20L * 60));
+        if (duels != null) tasks.add(getServer().getScheduler().runTaskTimer(this, duels::tick, 20L, 20L));
+        if (bossRaid != null) tasks.add(getServer().getScheduler().runTaskTimer(this, bossRaid::tick, 20L * 20, 20L * 20));
         if (recap != null) tasks.add(getServer().getScheduler().runTaskTimer(this, recap::flush, 20L * 60, 20L * 60));
         if (moneyReport != null) tasks.add(getServer().getScheduler().runTaskTimer(this, moneyReport::snapshotIfDue, 20L * 90, 20L * 60 * 30));
         tasks.add(getServer().getScheduler().runTaskTimer(this, progression::flush, 20L * 5, 20L * 5));
@@ -470,6 +511,12 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         }
         if (recap != null) {
             recap.flush();
+        }
+        if (duels != null) {
+            duels.stopAll();
+        }
+        if (bossRaid != null) {
+            bossRaid.stop();
         }
         if (turfWars != null && turfWars.active()) {
             turfWars.finish();
@@ -558,6 +605,10 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         warrantSettings = warrantSettings(loadYaml("streets.yml", true));
         transferFeeSettings = transferFeeSettings(loadYaml("streets.yml", true));
         recapSettings = recapSettings(loadYaml("streets.yml", true));
+        informantSettings = informantSettings(loadYaml("streets.yml", true));
+        duelSettings = duelSettings(loadYaml("streets.yml", true));
+        reportSettings = reportSettings(loadYaml("streets.yml", true));
+        bossSettings = bossSettings(loadYaml("bossraid.yml", true));
         if (alembicSettings != null) {
             alembicSettings = dev.aponder.fadedrun.territories.season.FactionAlembic.Settings.from(loadYaml("alembic.yml", true));
         }
@@ -644,6 +695,75 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         if (cmds.isEmpty()) cmds = List.of("pay", "epay", "essentials:pay", "essentials:epay");
         return new dev.aponder.fadedrun.territories.streets.TransferFee.Settings(y.getBoolean("transfer-fee.enabled", true), List.copyOf(cmds),
                 Math.max(0, y.getDouble("transfer-fee.min-amount", 50_000)), Math.max(0, Math.min(0.5, y.getDouble("transfer-fee.percent", 0.02))));
+    }
+
+    private static java.util.Map<String, Double> doubles(org.bukkit.configuration.ConfigurationSection c) {
+        java.util.Map<String, Double> out = new java.util.LinkedHashMap<>();
+        if (c != null) for (String k : c.getKeys(false)) out.put(k.toLowerCase(java.util.Locale.ROOT), c.getDouble(k));
+        return out;
+    }
+
+    private static List<List<String>> commandLists(org.bukkit.configuration.ConfigurationSection c) {
+        List<List<String>> out = new java.util.ArrayList<>();
+        if (c == null) return out;
+        for (int i = 1; c.isList(String.valueOf(i)); i++) out.add(c.getStringList(String.valueOf(i)));
+        return out;
+    }
+
+    private static dev.aponder.fadedrun.territories.fadedlab.InformantService.Settings informantSettings(YamlConfiguration y) {
+        return new dev.aponder.fadedrun.territories.fadedlab.InformantService.Settings(y.getBoolean("informants.enabled", true),
+                Math.max(1, y.getDouble("informants.range", 6)), Math.max(0, y.getDouble("informants.heat", 20)),
+                Math.max(1, y.getInt("informants.location-accuracy", 100)),
+                Math.max(0L, durationMs(y.getString("informants.tipper-cooldown"), 600_000L)),
+                Math.max(0L, durationMs(y.getString("informants.target-cooldown"), 900_000L)),
+                Math.max(0, y.getDouble("informants.base-cost", 2500)), doubles(y.getConfigurationSection("informants.rank-costs")));
+    }
+
+    private static dev.aponder.fadedrun.territories.streets.DuelService.Settings duelSettings(YamlConfiguration y) {
+        List<String> allowed = new java.util.ArrayList<>();
+        for (String c : y.getStringList("duels.allowed-commands")) allowed.add(c.toLowerCase(java.util.Locale.ROOT).replace("/", ""));
+        return new dev.aponder.fadedrun.territories.streets.DuelService.Settings(y.getBoolean("duels.enabled", true),
+                Math.max(10, y.getInt("duels.request-seconds", 60)), Math.max(0, y.getInt("duels.countdown-seconds", 5)),
+                Math.max(1, y.getInt("duels.max-minutes", 5)), Math.max(0, y.getInt("duels.start-rating", 1000)),
+                Math.max(1, y.getInt("duels.k-factor", 32)), Math.max(0L, durationMs(y.getString("duels.pair-cooldown"), 1_800_000L)),
+                List.copyOf(allowed), commandLists(y.getConfigurationSection("duels.season-rewards")));
+    }
+
+    private static dev.aponder.fadedrun.territories.streets.ReportService.Settings reportSettings(YamlConfiguration y) {
+        return new dev.aponder.fadedrun.territories.streets.ReportService.Settings(y.getBoolean("reports.enabled", true),
+                Math.max(0L, durationMs(y.getString("reports.cooldown"), 60_000L)), Math.max(1, y.getInt("reports.max-open-per-player", 3)),
+                Math.max(0, y.getInt("reports.min-reason-length", 5)));
+    }
+
+    private static dev.aponder.fadedrun.territories.season.BossRaid.Settings bossSettings(YamlConfiguration y) {
+        java.time.ZoneId zone;
+        try {
+            String tz = y.getString("timezone", "");
+            zone = tz == null || tz.isBlank() ? java.time.ZoneId.systemDefault() : java.time.ZoneId.of(tz.trim());
+        } catch (RuntimeException e) {
+            zone = java.time.ZoneId.systemDefault();
+        }
+        java.time.DayOfWeek day;
+        try {
+            day = java.time.DayOfWeek.valueOf(y.getString("day", "SUNDAY").trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (RuntimeException e) {
+            day = java.time.DayOfWeek.SUNDAY;
+        }
+        java.time.LocalTime time;
+        try {
+            String t = y.getString("time", "19:00").trim();
+            time = java.time.LocalTime.parse(t.length() == 4 ? "0" + t : t);
+        } catch (RuntimeException e) {
+            time = java.time.LocalTime.of(19, 0);
+        }
+        List<Integer> warn = new java.util.ArrayList<>(y.getIntegerList("warn-minutes"));
+        if (warn.isEmpty()) warn = List.of(30, 10, 1);
+        return new dev.aponder.fadedrun.territories.season.BossRaid.Settings(y.getBoolean("enabled", true), zone, day, time, List.copyOf(warn),
+                y.getString("mob", "SaviorWarlord"), y.getString("boss-name", "The Savior Warlord"), y.getString("location.world", "gta"),
+                y.getDouble("location.x", 713.5), y.getDouble("location.y", 43), y.getDouble("location.z", -2196.5),
+                Math.max(1, y.getInt("time-limit-minutes", 20)), Math.max(0, y.getDouble("min-damage", 50)),
+                Math.max(0, y.getDouble("heat", 15)), commandLists(y.getConfigurationSection("place-rewards")),
+                y.getStringList("everyone-rewards"));
     }
 
     private static dev.aponder.fadedrun.territories.season.SeasonRecap.Settings recapSettings(YamlConfiguration y) {

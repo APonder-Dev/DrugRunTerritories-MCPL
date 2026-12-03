@@ -38,6 +38,21 @@ dependencies:
       join-classpath: true
 
 permissions:
+  fadedrun.reports:
+    description: The /reports staff queue and new-report alerts
+    default: op
+  fadedrun.informants.admin:
+    description: /tip setspot and /tip removespot
+    default: op
+  fadedrun.bossraid.admin:
+    description: /bossraid start and stop
+    default: op
+  fadedrun.duel.admin:
+    description: /duel arena set and list
+    default: op
+  fadedrun.duel.bypass:
+    description: Use any command during a duel
+    default: false
   fadedrun.transferfee.bypass:
     description: Large /pay transfers cost no transfer fee
     default: false

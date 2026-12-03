@@ -108,3 +108,29 @@ the daily streak reward each day, and linked accounts can't refer each other.
 Once a day the plugin adds up every known player's balance and stores a snapshot (total, accounts holding money, share
 held by the richest 10). `/moneyreport` (`fadedrun.moneyreport`) shows the last 8 days with day-on-day change;
 `/moneyreport now` retakes today's snapshot. Each Monday the weekly change is written to the console.
+
+## Informants
+
+`/tip <player>` (aliases `/informant`, `/snitch`) works within `informants.range` blocks of an informant spot. The
+tipper pays (the target's best `rank-costs` group, otherwise `base-cost`), the target gains `heat` Heat and is told
+someone talked, and every Warden on duty gets the target's position rounded to `location-accuracy` blocks. Refused for
+yourself, your own faction, linked accounts (alt watch), Wardens on duty and players with `fadedlab.heat.exempt`. Each
+tipper and each target has a cooldown. Admins (`fadedrun.informants.admin`) place spots with `/tip setspot` and remove
+the nearest with `/tip removespot`; they are kept in `informants.yml`.
+
+## Duels
+
+`/duel <player>` sends a request; `/duel accept|deny`, `/duel leave` (forfeit), `/duel top`, `/duel stats [player]`.
+Both players are taken to a free arena (`/duel arena set <name> a|b`, `/duel arena list`, `fadedrun.duel.admin`; kept
+in `duel-arenas.yml`) and fight in their own gear. A lethal hit ends the duel instead of killing, so nothing drops and no
+bounty, Loot Key or Heat is involved; players go back where they were. Outsiders can't hit duelists, commands other than
+`allowed-commands` are blocked (`fadedrun.duel.bypass`), and a duel that runs past `max-minutes` is a draw. Ranked
+duels change Elo (`start-rating`, `k-factor`); the same pair within `pair-cooldown`, or linked accounts, fight unranked.
+Jailed, wanted or on-duty players can't duel. At season end `season-rewards` go to the top places and ratings reset.
+
+## Reports and appeals
+
+`/report <player> <reason>` and `/appeal <message>` open a ticket (cooldown, `max-open-per-player`,
+`min-reason-length`). Staff with `fadedrun.reports` are told at once and on join; `/reports` (alias `/tickets`) lists
+the queue, `/reports info|claim|tp <id>` and `/reports close <id> [note]`. The player hears the outcome, and the note,
+next time they are online. Bans can't be appealed in game; `/appeal` is for mutes, jail and warnings.

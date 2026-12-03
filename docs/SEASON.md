@@ -78,3 +78,12 @@ and the raid and clash crates. Needs a FadedLab with `ModifierProvider.refineBon
 
 `ARRESTS` counts Warden arrests (FadedLab searches that seize contraband) and bounty claims; `HEAT_ESCAPES` counts
 cooling off from a chase of `heat.escape-min-stars` (streets.yml) or more.
+
+## Weekly boss raid
+
+`bossraid.yml` sets the day and time (`zone`), warnings before, the MythicMobs `mob` and `boss-name`, the spawn spot,
+`time-limit-minutes`, `min-damage` and the rewards. At the start time the mob is spawned with `mm mobs spawn` and the
+chunks around it are kept loaded for the raid. Damage is counted per player and summed per faction; when the boss dies
+the factions are ranked and members with at least `min-damage` get that place's `place-rewards` (players without a
+faction rank alone), everyone who hit it gets `everyone-rewards`, and fighters gain `heat` Heat. If nobody kills it in
+time it leaves. `/bossraid` (alias `/raidboss`) shows the next raid; `fadedrun.bossraid.admin` can `start` or `stop` one.

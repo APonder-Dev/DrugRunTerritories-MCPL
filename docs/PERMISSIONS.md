@@ -25,6 +25,11 @@
 | `fadedrun.territories.admin.faction.resetstats` | op | `faction resetstats` |
 | `fadedrun.territories.admin.economy.audit` | op | `economy audit` |
 | `fadedrun.territories.bypass.arena` | **false** | Build, break, bucket and ignite inside protected arenas. Not granted to ops by default, so admins do not grief arenas by accident |
+| `fadedrun.reports` | op | See and handle the report and appeal queue (`/reports`) |
+| `fadedrun.informants.admin` | op | Place and remove informant spots |
+| `fadedrun.bossraid.admin` | op | Start and stop the boss raid |
+| `fadedrun.duel.admin` | op | Set up duel arenas |
+| `fadedrun.duel.bypass` | op | Use any command during a duel |
 
 Notes:
 - FactionsUUID's admin bypass (`/f bypass`) also counts for FadedLab plant and station checks, because those checks ask FactionsUUID.

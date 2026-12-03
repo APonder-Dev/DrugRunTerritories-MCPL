@@ -33,7 +33,8 @@ public final class Migrations {
             new Migration(7, "street rep", Migrations::v7),
             new Migration(8, "contracts, milestones, faction boosts, featured stalls", Migrations::v8),
             new Migration(9, "alt watch, referrals, faction alembic, money snapshots", Migrations::v9),
-            new Migration(10, "season recap", Migrations::v10));
+            new Migration(10, "season recap", Migrations::v10),
+            new Migration(11, "duel ratings, reports", Migrations::v11));
 
     private Migrations() {
     }
@@ -145,6 +146,34 @@ public final class Migrations {
                         + "created_at BIGINT NOT NULL,"
                         + "data TEXT NOT NULL,"
                         + "PRIMARY KEY (player, created_at))");
+    }
+
+    private static List<String> v11(DataStore db) {
+        Dialect d = db.dialect();
+        return List.of(
+                "CREATE TABLE IF NOT EXISTS " + db.table("duel_ratings") + " ("
+                        + "player VARCHAR(36) NOT NULL PRIMARY KEY,"
+                        + "rating INT NOT NULL,"
+                        + "wins INT NOT NULL,"
+                        + "losses INT NOT NULL,"
+                        + "updated_at BIGINT NOT NULL)",
+                "CREATE TABLE IF NOT EXISTS " + db.table("reports") + " ("
+                        + "id " + d.autoIncrementPrimaryKey() + ","
+                        + "type VARCHAR(16) NOT NULL,"
+                        + "reporter VARCHAR(36) NOT NULL,"
+                        + "target VARCHAR(36),"
+                        + "reason VARCHAR(512) NOT NULL,"
+                        + "created_at BIGINT NOT NULL,"
+                        + "status VARCHAR(16) NOT NULL,"
+                        + "staff VARCHAR(36),"
+                        + "note VARCHAR(512),"
+                        + "closed_at BIGINT NOT NULL DEFAULT 0,"
+                        + "notified INT NOT NULL DEFAULT 0,"
+                        + "world VARCHAR(64),"
+                        + "x DOUBLE NOT NULL DEFAULT 0,"
+                        + "y DOUBLE NOT NULL DEFAULT 0,"
+                        + "z DOUBLE NOT NULL DEFAULT 0)",
+                "CREATE INDEX " + db.table("reports_status") + " ON " + db.table("reports") + " (status)");
     }
 
     private static List<String> v10(DataStore db) {

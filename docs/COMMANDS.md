@@ -54,3 +54,17 @@ Only these placeholders exist:
 | `%fadedrun_faction_processed%` | FadedLab processing jobs your faction collected |
 
 A DeluxeMenus example using these is in `examples/deluxemenus-territories.yml`.
+
+## Informants, duels, reports and the boss raid
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/tip <player>` | - | Pay an informant to tip off the Wardens (near an informant spot) |
+| `/tip setspot`, `/tip removespot` | `fadedrun.informants.admin` | Place or remove an informant spot |
+| `/duel <player>`, `/duel accept\|deny\|leave` | - | Ranked 1v1 duels, nothing lost |
+| `/duel top`, `/duel stats [player]` | - | Duel ladder and ratings |
+| `/duel arena set <name> a\|b`, `/duel arena list` | `fadedrun.duel.admin` | Set up duel arenas |
+| `/report <player> <reason>`, `/appeal <message>` | - | Open a ticket for staff |
+| `/reports [info\|claim\|tp\|close <id>]` | `fadedrun.reports` | The staff ticket queue |
+| `/bossraid` | - | When the next boss raid is |
+| `/bossraid start\|stop` | `fadedrun.bossraid.admin` | Start or stop a raid now |

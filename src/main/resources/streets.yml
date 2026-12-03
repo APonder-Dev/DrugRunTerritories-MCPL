@@ -130,3 +130,46 @@ recap:
     x: 0.5
     y: 65
     z: 0.5
+
+# Informants (/tip <player>): stand within range of an informant spot (set with /tip setspot) and pay to tip off the
+# Wardens. The target gains Heat; Wardens on duty get their position rounded to location-accuracy blocks. The price is the
+# best matching rank in rank-costs (LuckPerms groups), otherwise base-cost. Not on yourself, your faction, accounts that
+# share a connection, staff or Wardens on duty.
+informants:
+  enabled: true
+  range: 6
+  heat: 20
+  location-accuracy: 100
+  tipper-cooldown: 10m
+  target-cooldown: 15m
+  base-cost: 2500
+  rank-costs:
+    supplier: 5000
+    broker: 10000
+    underboss: 20000
+    kingpin: 35000
+    legend: 50000
+
+# Duels (/duel <player>, /duel accept): own gear, nothing lost (a killing blow ends the duel instead of a death).
+# Ranked by Elo (/duel top, /duel stats). Accounts sharing a connection, and the same pair within pair-cooldown, are
+# unranked. Arenas: /duel arena set <name> a|b. At season end the top players get season-rewards (1, 2, 3...).
+duels:
+  enabled: true
+  request-seconds: 60
+  countdown-seconds: 5
+  max-minutes: 5              # then it's a draw
+  start-rating: 1000
+  k-factor: 32
+  pair-cooldown: 30m
+  allowed-commands: [msg, tell, r, helpop]
+  season-rewards:
+    1: ["eco give %player% 250000", "cr give to %player% legendary 1"]
+    2: ["eco give %player% 100000", "cr give to %player% epic 1"]
+    3: ["eco give %player% 50000", "cr give to %player% rare 1"]
+
+# Reports (/report <player> <reason>, /appeal <message>) and the staff queue (/reports, permission fadedrun.reports).
+reports:
+  enabled: true
+  cooldown: 60s
+  max-open-per-player: 3
+  min-reason-length: 5
