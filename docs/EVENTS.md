@@ -63,4 +63,4 @@ Jailbreak Parkour still needs its finish.
 
 ## Duel arenas
 
-The Arenas world brings ten Season 4 duel arenas (A1-A5, arena1-arena5), written into `duel-arenas.yml` for `/duel`.
+The Arenas world brings nine Season 4 duel arenas (A1-A4, arena1-arena5), written into `duel-arenas.yml` for `/duel`. A5 is not in the imported world. A duel skips any arena with no floor under its spawns, and `/fadedrun admin reload` re-reads the arena file.

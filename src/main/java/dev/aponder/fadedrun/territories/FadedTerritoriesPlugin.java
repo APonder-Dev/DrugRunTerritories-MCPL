@@ -635,6 +635,7 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         eventWorldSettings = dev.aponder.fadedrun.territories.events.EventWorlds.Settings.from(loadYaml("eventworlds.yml", true));
         mobArenaSettings = dev.aponder.fadedrun.territories.events.MobArena.Settings.from(loadYaml("mobarena.yml", true));
         if (parkour != null) parkour.reload();
+        if (duels != null) duels.reloadArenas();
         if (alembicSettings != null) {
             alembicSettings = dev.aponder.fadedrun.territories.season.FactionAlembic.Settings.from(loadYaml("alembic.yml", true));
         }

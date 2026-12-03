@@ -15,7 +15,7 @@ worlds:
     announcement: "PvP loot zone, supply crates and double family kill points until Sunday night."
     opens: FRIDAY 18:00
     closes: SUNDAY 23:59
-    spawn: {x: -48.0, y: 31.0, z: -86.0, yaw: 180}
+    spawn: {x: -47.5, y: 4.0, z: -85.5, yaw: 180}
     family-kill-multiplier: 2.0     # rival family kills score double while it is open
     kick-commands: ["spawn %player%"]
     drops:                          # a supply crate lands somewhere in the city; the first to open it takes the loot

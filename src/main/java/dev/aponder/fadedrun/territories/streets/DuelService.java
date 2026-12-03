@@ -170,10 +170,23 @@ public final class DuelService implements Listener, BasicCommand {
         loadArenas();
     }
 
+    /** Re-reads duel-arenas.yml (on /fadedrun admin reload). */
+    public void reloadArenas() {
+        loadArenas();
+    }
+
+    /** Whether there is ground within 6 blocks under a spawn, so a missing arena can't drop players into the void. */
+    private static boolean hasFloor(Location l) {
+        for (int dy = 1; dy <= 6; dy++) {
+            if (l.clone().subtract(0, dy, 0).getBlock().getType().isSolid()) return true;
+        }
+        return false;
+    }
+
     private Arena freeArena() {
         if (arenas.values().stream().noneMatch(Arena::ready)) loadArenas(); // worlds may load after us
         for (Arena a : arenas.values()) {
-            if (!a.ready()) continue;
+            if (!a.ready() || !hasFloor(a.a()) || !hasFloor(a.b())) continue;
             boolean used = duels.values().stream().anyMatch(d -> d.arena.name().equals(a.name()));
             if (!used) return a;
         }

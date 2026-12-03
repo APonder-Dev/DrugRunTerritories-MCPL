@@ -369,7 +369,9 @@ public final class EventWorlds implements Listener, BasicCommand {
         }
         joining = p;
         try {
-            p.teleport(new Location(world, w.x(), w.y(), w.z(), w.yaw(), 0), PlayerTeleportEvent.TeleportCause.PLUGIN);
+            Location to = new Location(world, w.x(), w.y(), w.z(), w.yaw(), 0);
+            if (!hasFloor(to)) to.setY(world.getHighestBlockYAt(to.getBlockX(), to.getBlockZ()) + 1); // never drop players
+            p.teleport(to, PlayerTeleportEvent.TeleportCause.PLUGIN);
         } finally {
             joining = null;
         }
@@ -391,6 +393,13 @@ public final class EventWorlds implements Listener, BasicCommand {
             settings.get().worlds().values().stream().filter(w -> w.mode() != Mode.CLOSED).forEach(w -> out.add(w.id()));
         }
         return out;
+    }
+
+    private static boolean hasFloor(Location l) {
+        for (int dy = 1; dy <= 3; dy++) {
+            if (l.clone().subtract(0, dy, 0).getBlock().getType().isSolid()) return true;
+        }
+        return false;
     }
 
     /** {@code /abandoned}: joins the first scheduled event world, or says when it opens. */
