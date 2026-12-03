@@ -458,6 +458,13 @@ public final class FamilyService implements Listener, BasicCommand, CaptureListe
      * members with at least the minimum contribution (paid now, or on their next join), a hall-of-fame entry, the
      * winners' monument hologram and the configured season commands. Then every family's points start over.
      */
+    private volatile java.util.function.Consumer<String> seasonEndHook = s -> { };
+
+    /** Runs with the season's name when the season ends (the season recap). */
+    public void onSeasonEnd(java.util.function.Consumer<String> hook) {
+        seasonEndHook = hook == null ? s -> { } : hook;
+    }
+
     void endSeason(CommandSender by) {
         settle(weekOf(LocalDate.now()) == week ? week + 1 : weekOf(LocalDate.now()));
         FamilySettings.Season se = settings.get().season();
@@ -487,6 +494,11 @@ public final class FamilyService implements Listener, BasicCommand, CaptureListe
         String points = fmt(ranking.get(0).getValue());
         writeHallOfFame(se, ranking, mvpName);
         writeMonument(se, ranking, mvpName);
+        try {
+            seasonEndHook.accept(se.name());
+        } catch (RuntimeException e) {
+            logger.log(Level.WARNING, "Season end hook failed", e);
+        }
         Bukkit.getServer().sendMessage(messages.get("family.season-won", Messages.mini("family", name(winner)),
                 Messages.text("points", points), Messages.text("mvp", mvpName), Messages.text("season", se.name())));
         for (String raw : se.commands()) {

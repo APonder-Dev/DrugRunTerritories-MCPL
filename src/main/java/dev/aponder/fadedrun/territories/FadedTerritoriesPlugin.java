@@ -100,6 +100,10 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
     private dev.aponder.fadedrun.territories.streets.ReferralService referrals;
     private dev.aponder.fadedrun.territories.fund.MoneyReport moneyReport;
     private volatile dev.aponder.fadedrun.territories.season.FactionAlembic.Settings alembicSettings;
+    private volatile dev.aponder.fadedrun.territories.fadedlab.WarrantService.Settings warrantSettings;
+    private volatile dev.aponder.fadedrun.territories.streets.TransferFee.Settings transferFeeSettings;
+    private volatile dev.aponder.fadedrun.territories.season.SeasonRecap.Settings recapSettings;
+    private dev.aponder.fadedrun.territories.season.SeasonRecap recap;
     private dev.aponder.fadedrun.territories.streets.StashHunt stashHunt;
     private dev.aponder.fadedrun.territories.streets.StreetRep streetRep;
     private volatile dev.aponder.fadedrun.territories.streets.StreetRep.Settings repSettings;
@@ -360,6 +364,25 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
             registerCommand("alembic", "Your faction's Alembic lab upgrade", List.of(), alembic);
             FadedLabIntegration.setAlembic(this);
         }
+        // Lab warrants, the transfer fee and the season recap
+        warrantSettings = warrantSettings(streetsYaml);
+        if (fadedLabActive && FadedLabIntegration.hasWarrantApi()) {
+            registerCommand("warrant", "Lab warrants: Wardens raid a hot faction's labs", List.of("warrants"),
+                    FadedLabIntegration.setWarrants(this, factions, () -> warrantSettings, () -> economy, messages));
+        }
+        transferFeeSettings = transferFeeSettings(streetsYaml);
+        pm.registerEvents(new dev.aponder.fadedrun.territories.streets.TransferFee(this, () -> transferFeeSettings, () -> economy, messages), this);
+        recapSettings = recapSettings(streetsYaml);
+        recap = new dev.aponder.fadedrun.territories.season.SeasonRecap(dataStore, () -> recapSettings, factions, progression::rankOf,
+                () -> economy, messages, mainThread, getLogger(), getDataFolder());
+        recap.load();
+        pm.registerEvents(recap, this);
+        territories.addListener(recap);
+        registerCommand("recap", "Your season so far, or last season's (/recap last)", List.of(), recap);
+        if (fadedLabActive && FadedLabIntegration.hasExtendedApi() && FadedLabIntegration.hasHeatApi()) {
+            FadedLabIntegration.setRecap(this, recap);
+        }
+        families.onSeasonEnd(recap::endSeason);
         families.setBalances(id -> economy == null ? 0 : economy.balance(id));
         TerritoryPlaceholders.hookExtras(stashHunt, id -> economy == null ? 0 : economy.balance(id));
         TerritoryPlaceholders.hook(families, streets.bountiesEnabled() ? bountyService : null, dailyStreaks,
@@ -397,6 +420,7 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         }, interval, interval));
         tasks.add(getServer().getScheduler().runTaskTimer(this, income::tick, 20L * 30, 20L * 30));
         if (referrals != null) tasks.add(getServer().getScheduler().runTaskTimer(this, referrals::tick, 20L * 60, 20L * 60));
+        if (recap != null) tasks.add(getServer().getScheduler().runTaskTimer(this, recap::flush, 20L * 60, 20L * 60));
         if (moneyReport != null) tasks.add(getServer().getScheduler().runTaskTimer(this, moneyReport::snapshotIfDue, 20L * 90, 20L * 60 * 30));
         tasks.add(getServer().getScheduler().runTaskTimer(this, progression::flush, 20L * 5, 20L * 5));
         if (families != null) {
@@ -443,6 +467,9 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         }
         if (contracts != null) {
             contracts.flush();
+        }
+        if (recap != null) {
+            recap.flush();
         }
         if (turfWars != null && turfWars.active()) {
             turfWars.finish();
@@ -528,6 +555,9 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         altSettings = altSettings(loadYaml("streets.yml", true));
         referralSettings = referralSettings(loadYaml("streets.yml", true));
         firstJoinSettings = firstJoinSettings(loadYaml("streets.yml", true));
+        warrantSettings = warrantSettings(loadYaml("streets.yml", true));
+        transferFeeSettings = transferFeeSettings(loadYaml("streets.yml", true));
+        recapSettings = recapSettings(loadYaml("streets.yml", true));
         if (alembicSettings != null) {
             alembicSettings = dev.aponder.fadedrun.territories.season.FactionAlembic.Settings.from(loadYaml("alembic.yml", true));
         }
@@ -591,6 +621,35 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         return new dev.aponder.fadedrun.territories.streets.ClaimFlightLock.Settings(
                 y.getBoolean("claim-flight.enabled", false), y.getBoolean("claim-flight.allow-allies", false),
                 java.util.Set.copyOf(y.getStringList("claim-flight.worlds")));
+    }
+
+    private static long durationMs(String text, long fallback) {
+        if (text == null || text.isBlank()) return fallback;
+        try {
+            return java.time.Duration.parse("PT" + text.trim().toUpperCase(java.util.Locale.ROOT)).toMillis();
+        } catch (RuntimeException e) {
+            return fallback;
+        }
+    }
+
+    private static dev.aponder.fadedrun.territories.fadedlab.WarrantService.Settings warrantSettings(YamlConfiguration y) {
+        return new dev.aponder.fadedrun.territories.fadedlab.WarrantService.Settings(y.getBoolean("warrants.enabled", true),
+                Math.max(1, y.getInt("warrants.min-faction-stars", 6)), Math.max(60_000L, durationMs(y.getString("warrants.duration"), 600_000L)),
+                Math.max(0L, durationMs(y.getString("warrants.cooldown"), 7_200_000L)), Math.max(0, y.getDouble("warrants.reward-per-item", 250)));
+    }
+
+    private static dev.aponder.fadedrun.territories.streets.TransferFee.Settings transferFeeSettings(YamlConfiguration y) {
+        List<String> cmds = new java.util.ArrayList<>();
+        for (String c : y.getStringList("transfer-fee.commands")) cmds.add(c.toLowerCase(java.util.Locale.ROOT).replace("/", ""));
+        if (cmds.isEmpty()) cmds = List.of("pay", "epay", "essentials:pay", "essentials:epay");
+        return new dev.aponder.fadedrun.territories.streets.TransferFee.Settings(y.getBoolean("transfer-fee.enabled", true), List.copyOf(cmds),
+                Math.max(0, y.getDouble("transfer-fee.min-amount", 50_000)), Math.max(0, Math.min(0.5, y.getDouble("transfer-fee.percent", 0.02))));
+    }
+
+    private static dev.aponder.fadedrun.territories.season.SeasonRecap.Settings recapSettings(YamlConfiguration y) {
+        return new dev.aponder.fadedrun.territories.season.SeasonRecap.Settings(y.getBoolean("recap.enabled", true),
+                y.getString("recap.hall-of-fame.world", ""), y.getDouble("recap.hall-of-fame.x"), y.getDouble("recap.hall-of-fame.y"),
+                y.getDouble("recap.hall-of-fame.z"));
     }
 
     private static dev.aponder.fadedrun.territories.streets.AltWatch.Settings altSettings(YamlConfiguration y) {

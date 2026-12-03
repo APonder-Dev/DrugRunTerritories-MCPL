@@ -122,6 +122,31 @@ public final class FadedLabIntegration {
         Bukkit.getServicesManager().register(ModifierProvider.class, new AlembicModifier(), owner, ServicePriority.Normal);
     }
 
+    /** @return whether the installed FadedLab can confiscate station jobs and report Wardens on duty (lab warrants) */
+    public static boolean hasWarrantApi() {
+        try {
+            dev.aponder.fadedlab.api.FadedLabAPI.class.getMethod("confiscateStation", org.bukkit.block.Block.class, Player.class);
+            dev.aponder.fadedlab.api.FadedLabAPI.class.getMethod("isOnDuty", Player.class);
+            return true;
+        } catch (NoSuchMethodException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /** Lab warrants ({@code /warrant}). Returns the command to register. */
+    public static io.papermc.paper.command.brigadier.BasicCommand setWarrants(Plugin owner, FactionProvider factions,
+            Supplier<WarrantService.Settings> settings, Supplier<dev.aponder.fadedrun.territories.economy.EconomyGateway> economy,
+            Messages messages) {
+        WarrantService w = new WarrantService(factions, settings, economy, messages);
+        Bukkit.getPluginManager().registerEvents(w, owner);
+        return w;
+    }
+
+    /** Feeds dealer money, arrests, peak Heat and lab jobs into the season recap. */
+    public static void setRecap(Plugin owner, dev.aponder.fadedrun.territories.season.SeasonRecap recap) {
+        Bukkit.getPluginManager().registerEvents(new RecapHooks(recap), owner);
+    }
+
     /** FadedLab item id of a stack, or null. */
     public static String itemId(org.bukkit.inventory.ItemStack stack) {
         return dev.aponder.fadedlab.api.FadedLabAPI.getItemId(stack);

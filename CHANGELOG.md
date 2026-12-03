@@ -33,6 +33,14 @@ All notable changes to FadedTerritories. Versions follow [Semantic Versioning](h
 
 First development build.
 
+### Added (2026-12-02)
+- Lab warrants (`/warrant`, `warrants` in streets.yml): Wardens on duty open a warrant on a faction with enough Heat stars
+  online and confiscate the jobs in its lab stations for a reward; the faction is warned.
+- Transfer fee (`transfer-fee` in streets.yml): large `/pay` transfers cost a percentage on top, refunded if the payment
+  fails. Bypass `fadedrun.transferfee.bypass`.
+- Season recap (`/recap`, `/recap last`, `recap` in streets.yml) with server ranks, faction rank and a Hall of Fame
+  hologram built at season end. Database migration 10.
+
 ### Added (2026-11-29)
 - Bounties (`/bounty`) paid on valid kills, with a tax and outlaw announcements, and a daily login streak. Both
   configured in `streets.yml`; database migration 3 adds their tables. See docs/STREETS.md.

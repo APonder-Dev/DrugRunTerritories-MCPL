@@ -70,6 +70,15 @@ public final class ProgressionService {
         return cache.getOrDefault(factionId, FactionProgress.empty(factionId));
     }
 
+    /** The faction's place by XP among all factions with progress (1 = first), 0 when it has none. */
+    public int rankOf(String factionId) {
+        long mine = get(factionId).xp();
+        if (mine <= 0) return 0;
+        int above = 0;
+        for (FactionProgress p : cache.values()) if (p.xp() > mine) above++;
+        return above + 1;
+    }
+
     public Settings.Level level(String factionId) {
         return settings.levelFor(get(factionId).xp());
     }

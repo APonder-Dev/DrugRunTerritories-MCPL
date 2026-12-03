@@ -38,6 +38,9 @@ dependencies:
       join-classpath: true
 
 permissions:
+  fadedrun.transferfee.bypass:
+    description: Large /pay transfers cost no transfer fee
+    default: false
   fadedrun.altwatch:
     description: Alt watch alerts and /alts
     default: op

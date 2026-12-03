@@ -101,3 +101,32 @@ alt-watch:
   enabled: true
   days: 30
   alert-staff: true
+
+# Lab warrants (/warrant): when a faction's online members together carry min-faction-stars Heat stars, a Warden on duty
+# can open a warrant on it. For the duration, Wardens on duty in that faction's land right-click its FadedLab stations to
+# confiscate the running job (reward-per-item for each item it would have made). The faction is warned at once.
+warrants:
+  enabled: true
+  min-faction-stars: 6
+  duration: 10m
+  cooldown: 2h               # per faction, from the moment a warrant opens
+  reward-per-item: 250
+
+# Transfer fee: a money sink on big payments. /pay of at least min-amount costs the sender percent on top (0.02 = 2%).
+# Refunded if the payment doesn't go through. Bypass: fadedrun.transferfee.bypass.
+transfer-fee:
+  enabled: true
+  min-amount: 50000
+  percent: 0.02
+  commands: [pay, epay, essentials:pay, essentials:epay]
+
+# Season recap (/recap, /recap last): money from dealers, Warden arrests, peak Heat stars, captures, kills and lab jobs,
+# with each player's place. At season end (/family season end confirm) the top three of each go on a Hall of Fame
+# hologram here (DecentHolograms; leave world empty for none) and the counts start over.
+recap:
+  enabled: true
+  hall-of-fame:
+    world: ""
+    x: 0.5
+    y: 65
+    z: 0.5

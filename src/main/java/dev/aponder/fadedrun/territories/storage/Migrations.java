@@ -32,7 +32,8 @@ public final class Migrations {
             new Migration(6, "stash hunt", Migrations::v6),
             new Migration(7, "street rep", Migrations::v7),
             new Migration(8, "contracts, milestones, faction boosts, featured stalls", Migrations::v8),
-            new Migration(9, "alt watch, referrals, faction alembic, money snapshots", Migrations::v9));
+            new Migration(9, "alt watch, referrals, faction alembic, money snapshots", Migrations::v9),
+            new Migration(10, "season recap", Migrations::v10));
 
     private Migrations() {
     }
@@ -144,6 +145,22 @@ public final class Migrations {
                         + "created_at BIGINT NOT NULL,"
                         + "data TEXT NOT NULL,"
                         + "PRIMARY KEY (player, created_at))");
+    }
+
+    private static List<String> v10(DataStore db) {
+        return List.of(
+                "CREATE TABLE IF NOT EXISTS " + db.table("season_stats") + " ("
+                        + "player VARCHAR(36) NOT NULL,"
+                        + "stat VARCHAR(32) NOT NULL,"
+                        + "amount DOUBLE NOT NULL,"
+                        + "PRIMARY KEY (player, stat))",
+                "CREATE TABLE IF NOT EXISTS " + db.table("season_recaps") + " ("
+                        + "season VARCHAR(64) NOT NULL,"
+                        + "player VARCHAR(36) NOT NULL,"
+                        + "stat VARCHAR(32) NOT NULL,"
+                        + "amount DOUBLE NOT NULL,"
+                        + "ended_at BIGINT NOT NULL,"
+                        + "PRIMARY KEY (season, player, stat))");
     }
 
     private static List<String> v9(DataStore db) {
