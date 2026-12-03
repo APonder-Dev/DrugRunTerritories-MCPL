@@ -30,6 +30,11 @@
 | `fadedrun.bossraid.admin` | op | Start and stop the boss raid |
 | `fadedrun.duel.admin` | op | Set up duel arenas |
 | `fadedrun.duel.bypass` | op | Use any command during a duel |
+| `fadedrun.eventworld.admin` | op | Open and close event worlds |
+| `fadedrun.eventworld.bypass` | op | Enter closed event worlds and stay when they close |
+| `fadedrun.mobarena.admin` | op | Start and stop mob arena games |
+| `fadedrun.mobarena.bypass` | false | Use any command in the mob arena |
+| `fadedrun.parkour.admin` | op | Set up parkour courses |
 
 Notes:
 - FactionsUUID's admin bypass (`/f bypass`) also counts for FadedLab plant and station checks, because those checks ask FactionsUUID.

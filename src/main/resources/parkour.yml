@@ -1,0 +1,22 @@
+# Parkour (/parkour, /pk). Standing on the start keeps resetting the timer, so a run is timed from when you leave it.
+# Pass the checkpoints in order and reach the finish. Falling fall-depth blocks below your last checkpoint puts you
+# back on it (/pk checkpoint does too). Flying, creative mode or teleporting by command cancels the run.
+# rewards pay at most once per reward-cooldown-hours; first-time-rewards pay once ever.
+# Admins place points where they stand: /pk set <course> start|checkpoint|finish, /pk clearcheckpoints <course>.
+enabled: true
+radius: 1.5
+fall-depth: 8
+reward-cooldown-hours: 24
+courses:
+  space:
+    name: Space Parkour
+    start: {world: Amsterdam, x: 2016.5, y: 48.0, z: -1724.5, yaw: 0}
+    finish: {world: Amsterdam, x: 2018.0, y: 73.0, z: -1692.5, yaw: 0}
+    rewards: ["eco give %player% 5000", "cr give to %player% vote 1"]
+    first-time-rewards: ["cr give to %player% rare 1"]
+  jail:
+    name: Jailbreak Parkour
+    start: {world: Amsterdam, x: 878.5, y: 53.0, z: -2214.5, yaw: -90}
+    # finish: set in game with /pk set jail finish
+    rewards: ["eco give %player% 2500"]
+    first-time-rewards: ["cr give to %player% vote 1"]

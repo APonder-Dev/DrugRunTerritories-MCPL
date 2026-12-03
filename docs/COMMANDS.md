@@ -68,3 +68,15 @@ A DeluxeMenus example using these is in `examples/deluxemenus-territories.yml`.
 | `/reports [info\|claim\|tp\|close <id>]` | `fadedrun.reports` | The staff ticket queue |
 | `/bossraid` | - | When the next boss raid is |
 | `/bossraid start\|stop` | `fadedrun.bossraid.admin` | Start or stop a raid now |
+
+## Event worlds, mob arena and parkour
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/abandoned` | - | Go to Abandoned City while it's open, or see when it opens |
+| `/eventworld list`, `/eventworld join <id>` | - | Event worlds and joining them |
+| `/eventworld open\|close\|auto <id>` | `fadedrun.eventworld.admin` | Open or close an event world, or hand it back to its schedule |
+| `/ma join [arena]`, `/ma leave`, `/ma list`, `/ma top` | - | The mob arena |
+| `/ma start\|stop <arena>` | `fadedrun.mobarena.admin` | Skip the lobby countdown or end a game |
+| `/pk list`, `/pk join <course>`, `/pk checkpoint`, `/pk leave`, `/pk top <course>` | - | Parkour |
+| `/pk set <course> start\|checkpoint\|finish`, `/pk clearcheckpoints <course>`, `/pk reload` | `fadedrun.parkour.admin` | Set up parkour courses |

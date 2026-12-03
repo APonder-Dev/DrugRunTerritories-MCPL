@@ -1,0 +1,125 @@
+# Mob arena (/mobarena, /ma). Fight waves in your own gear; nothing is lost. A lethal hit takes you out of the game.
+# A wave is cleared when no hostile mob is left inside the arena box. Arena copies of the Quarantine mobs
+# (ArenaWalker, ArenaCrawler, ArenaGuard, ArenaEnforcer) give no death rewards, so the arena can't be farmed.
+# Arenas are the four Season 3 arenas in the MobArena world.
+enabled: true
+lobby-seconds: 30
+min-players: 1
+max-players: 6
+wave-delay-seconds: 8
+max-waves: 25
+growth-per-wave: 0.15
+per-extra-player: 0.5
+boss-every: 5
+bosses: [RAVAGER, 'mythic:ArenaEnforcer', EVOKER, 'mythic:ArenaEnforcer', 'mythic:ArenaEnforcer']
+waves:
+- from: 1
+  mobs: {ZOMBIE: 3, SKELETON: 1}
+- from: 3
+  mobs: {ZOMBIE: 3, SKELETON: 2, SPIDER: 2}
+- from: 6
+  mobs: {'mythic:ArenaWalker': 2, ZOMBIE: 3, SKELETON: 2, CREEPER: 1}
+- from: 11
+  mobs: {'mythic:ArenaCrawler': 3, 'mythic:ArenaWalker': 3, SKELETON: 3, WITCH: 1}
+- from: 16
+  mobs: {'mythic:ArenaGuard': 3, 'mythic:ArenaWalker': 4, VINDICATOR: 2, BLAZE: 2}
+- from: 21
+  mobs: {'mythic:ArenaGuard': 4, 'mythic:ArenaCrawler': 4, VINDICATOR: 3, WITHER_SKELETON: 3}
+# Every cleared wave pays the players still standing: %money% = 250 x the wave.
+wave-rewards: [eco give %player% %money%]
+# Extra rewards on reaching these waves (frontier ingredients come from here).
+milestones:
+  5: [cr give to %player% vote 1, fadedlab give %player% mutagen_gland 1]
+  10: [cr give to %player% rare 1, fadedlab give %player% mutagen_gland 2]
+  15: [fadedlab give %player% abyssal_pearl 1, fadedlab give %player% mutagen_gland 3]
+  20: [cr give to %player% epic 1, fadedlab give %player% abyssal_pearl 2]
+  25: [cr give to %player% legendary 1, eco give %player% 50000]
+allowed-commands: [msg, tell, r, helpop]
+arenas:
+  blackmarket:
+    name: BlackMarket
+    world: MobArena
+    region:
+      min: [849.0, 193.0, 743.0]
+      max: [941.0, 223.0, 837.0]
+    lobby: [904.5, 225.5, 765.5, 90]
+    spawn: [857.5, 202.0, 789.5, -90]
+    leave: [904.5, 225.5, 765.5, 90]
+    spawners:
+    - [878.5, 202.5, 800.5]
+    - [891.5, 202.5, 805.5]
+    - [867.5, 202.5, 765.5]
+    - [902.5, 202.5, 789.5]
+    - [892.5, 202.5, 754.5]
+    - [873.5, 202.5, 761.5]
+    - [927.5, 202.5, 821.5]
+    - [922.5, 203.5, 807.5]
+    - [932.5, 202.5, 789.5]
+    - [917.5, 203.5, 769.5]
+    boss-spawners:
+    - [907.5, 203.5, 804.5]
+  riot:
+    name: Riot
+    world: MobArena
+    region:
+      min: [864.0, 126.0, 1449.0]
+      max: [959.0, 164.0, 1545.0]
+    lobby: [913.5, 148.0, 1480.5, 0]
+    spawn: [891.5, 131.0, 1516.5, -90]
+    leave: [913.5, 148.0, 1480.5, 0]
+    spawners:
+    - [884.5, 131.5, 1502.5]
+    - [945.5, 131.5, 1526.5]
+    - [939.5, 132.5, 1509.5]
+    - [941.5, 131.5, 1478.5]
+    - [901.5, 131.5, 1502.5]
+    - [901.5, 131.5, 1502.5]
+    - [915.5, 141.5, 1517.5]
+    - [921.5, 141.5, 1479.5]
+    - [900.5, 130.5, 1534.5]
+    - [876.5, 130.5, 1523.5]
+    boss-spawners:
+    - [924.5, 142.5, 1501.5]
+  sandstorm:
+    name: Sandstorm
+    world: MobArena
+    region:
+      min: [251.0, 2.0, 397.0]
+      max: [320.0, 37.0, 508.0]
+    lobby: [326.5, 4.0, 432.5, 90]
+    spawn: [315.5, 4.0, 432.4, 90]
+    leave: [328.5, 4.0, 432.7, 94]
+    spawners:
+    - [300.5, 4.5, 432.5]
+    - [316.5, 4.5, 411.5]
+    - [291.5, 4.5, 404.5]
+    - [286.5, 4.5, 432.5]
+    - [296.5, 4.5, 457.5]
+    - [317.5, 4.5, 475.5]
+    - [309.5, 4.5, 498.5]
+    - [286.5, 4.5, 498.5]
+    - [259.5, 4.5, 499.5]
+    - [255.5, 4.5, 470.5]
+    boss-spawners:
+    - [258.5, 4.5, 432.5]
+    - [292.5, 4.5, 470.5]
+  sphinx:
+    name: Sphinx
+    world: MobArena
+    region:
+      min: [271.0, 0.0, 14.0]
+      max: [348.0, 22.0, 99.0]
+    lobby: [273.5, 24.0, 63.5, 270]
+    spawn: [277.5, 5.0, 63.5, 270]
+    leave: [273.5, 24.0, 63.5, 270]
+    spawners:
+    - [328.5, 4.5, 72.5]
+    - [328.5, 4.5, 51.5]
+    - [309.5, 4.5, 41.5]
+    - [287.5, 4.5, 43.5]
+    - [297.5, 4.5, 83.5]
+    - [321.5, 4.5, 86.5]
+    - [336.5, 4.5, 77.5]
+    - [337.5, 4.5, 44.5]
+    boss-spawners:
+    - [309.5, 16.5, 63.5]

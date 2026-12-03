@@ -36,8 +36,27 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: true
+    # Loads the event worlds (Abandoned City, Arenas, MobArena, PVPMap) before duels, the mob arena and parkour read them.
+    Multiverse-Core:
+      load: BEFORE
+      required: false
 
 permissions:
+  fadedrun.eventworld.admin:
+    description: /eventworld open, close and auto
+    default: op
+  fadedrun.eventworld.bypass:
+    description: Enter event worlds while they are closed, and stay when they close
+    default: op
+  fadedrun.mobarena.admin:
+    description: /ma start and stop
+    default: op
+  fadedrun.mobarena.bypass:
+    description: Use any command in the mob arena
+    default: false
+  fadedrun.parkour.admin:
+    description: /pk set, clearcheckpoints and reload
+    default: op
   fadedrun.reports:
     description: The /reports staff queue and new-report alerts
     default: op

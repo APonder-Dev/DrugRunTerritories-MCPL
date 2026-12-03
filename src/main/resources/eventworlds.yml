@@ -1,0 +1,48 @@
+# Event worlds (/eventworld, /abandoned). Players can only walk into an event world while it is open; command and
+# portal teleports into a closed one are refused. Anyone still inside when it closes, or who logs in there while it
+# is closed, is sent back with kick-commands. Staff with fadedrun.eventworld.bypass go anywhere.
+#   scheduled = opens every week from 'opens' to 'closes' (day and 24h time, in timezone)
+#   manual    = opens only when staff run /eventworld open <id> (tournaments)
+#   closed    = never open to walk in; only plugin teleports (duels, the mob arena)
+enabled: true
+timezone: America/Chicago
+join-command: abandoned
+worlds:
+  abandoned:
+    name: Abandoned City
+    world: AbandonedCity
+    mode: scheduled
+    announcement: "PvP loot zone, supply crates and double family kill points until Sunday night."
+    opens: FRIDAY 18:00
+    closes: SUNDAY 23:59
+    spawn: {x: -48.0, y: 31.0, z: -86.0, yaw: 180}
+    family-kill-multiplier: 2.0     # rival family kills score double while it is open
+    kick-commands: ["spawn %player%"]
+    drops:                          # a supply crate lands somewhere in the city; the first to open it takes the loot
+      every-minutes: 20
+      area: [-215, -354, 127, -115]  # x1, z1, x2, z2: inside the PvP zone (abanpvp), so crates are fought over
+      rewards:
+      - "fadedlab give %player% mutagen_gland 2"
+      - "fadedlab give %player% refining_salt 8"
+      - "cr give to %player% rare 1"
+      - "eco give %player% 7500"
+  pvpmap:
+    name: PvP Map
+    world: PVPMap
+    mode: manual
+    announcement: "Tournament time: come fight or watch."
+    spawn: {x: -35.0, y: 72.0, z: 0.0, yaw: 0}
+    family-kill-multiplier: 1.0
+    kick-commands: ["spawn %player%"]
+  arenas:
+    name: Duel Arenas
+    world: Arenas
+    mode: closed
+    spawn: {x: 0.0, y: 71.0, z: 0.0}
+    kick-commands: ["spawn %player%"]
+  mobarena:
+    name: Mob Arena
+    world: MobArena
+    mode: closed
+    spawn: {x: 0.0, y: 64.0, z: 0.0}
+    kick-commands: ["spawn %player%"]

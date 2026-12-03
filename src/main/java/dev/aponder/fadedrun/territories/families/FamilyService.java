@@ -89,6 +89,13 @@ public final class FamilyService implements Listener, BasicCommand, CaptureListe
     private volatile java.util.function.ToDoubleFunction<UUID> balances = id -> 0;
     private volatile Map<String, Double> netWorth = Map.of();
 
+    private volatile java.util.function.ToDoubleFunction<org.bukkit.Location> killMultiplier = l -> 1.0;
+
+    /** A multiplier for rival-kill points by where the kill happened (event worlds score double). */
+    public void setKillMultiplier(java.util.function.ToDoubleFunction<org.bukkit.Location> multiplier) {
+        this.killMultiplier = multiplier == null ? l -> 1.0 : multiplier;
+    }
+
     /** Where member balances come from (for family net worth). */
     public void setBalances(java.util.function.ToDoubleFunction<UUID> lookup) {
         this.balances = lookup;
@@ -368,7 +375,7 @@ public final class FamilyService implements Listener, BasicCommand, CaptureListe
         Long last = lastKill.get(key);
         if (last != null && now - last < settings.get().killRepeatSeconds() * 1000L) return;
         lastKill.put(key, now);
-        score(killer.getUniqueId(), settings.get().pointsKill());
+        score(killer.getUniqueId(), settings.get().pointsKill() * Math.max(0, killMultiplier.applyAsDouble(victim.getLocation())));
     }
 
     @Override

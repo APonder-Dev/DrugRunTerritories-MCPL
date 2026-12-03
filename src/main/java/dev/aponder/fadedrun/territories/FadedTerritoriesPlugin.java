@@ -110,6 +110,11 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
     private volatile dev.aponder.fadedrun.territories.streets.ReportService.Settings reportSettings;
     private dev.aponder.fadedrun.territories.season.BossRaid bossRaid;
     private dev.aponder.fadedrun.territories.streets.DuelService duels;
+    private volatile dev.aponder.fadedrun.territories.events.EventWorlds.Settings eventWorldSettings;
+    private volatile dev.aponder.fadedrun.territories.events.MobArena.Settings mobArenaSettings;
+    private dev.aponder.fadedrun.territories.events.EventWorlds eventWorlds;
+    private dev.aponder.fadedrun.territories.events.MobArena mobArena;
+    private dev.aponder.fadedrun.territories.events.Parkour parkour;
     private dev.aponder.fadedrun.territories.streets.StashHunt stashHunt;
     private dev.aponder.fadedrun.territories.streets.StreetRep streetRep;
     private volatile dev.aponder.fadedrun.territories.streets.StreetRep.Settings repSettings;
@@ -417,6 +422,21 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         registerCommand("report", "Report a player to staff", List.of(), reports.reportCommand());
         registerCommand("appeal", "Ask staff to look at a punishment", List.of(), reports.appealCommand());
         registerCommand("reports", "Staff report queue", List.of("tickets"), reports.staffCommand());
+        eventWorldSettings = dev.aponder.fadedrun.territories.events.EventWorlds.Settings.from(loadYaml("eventworlds.yml", true));
+        eventWorlds = new dev.aponder.fadedrun.territories.events.EventWorlds(() -> eventWorldSettings, messages, getLogger());
+        pm.registerEvents(eventWorlds, this);
+        registerCommand("eventworld", "Event worlds: Abandoned City weekends and tournaments", List.of("eventworlds", "ew"), eventWorlds);
+        registerCommand(eventWorldSettings.joinCommand(), "Go to the Abandoned City while it's open", List.of("abandonedcity", "acity"),
+                eventWorlds.joinShortcut());
+        families.setKillMultiplier(eventWorlds::killMultiplier);
+        mobArenaSettings = dev.aponder.fadedrun.territories.events.MobArena.Settings.from(loadYaml("mobarena.yml", true));
+        mobArena = new dev.aponder.fadedrun.territories.events.MobArena(() -> mobArenaSettings, messages, getLogger(), getDataFolder());
+        pm.registerEvents(mobArena, this);
+        registerCommand("mobarena", "The mob arena: survive the waves", List.of("ma"), mobArena);
+        loadYaml("parkour.yml", false); // writes the bundled courses on first run; players' edits are kept after that
+        parkour = new dev.aponder.fadedrun.territories.events.Parkour(getDataFolder(), () -> loadYaml("parkour.yml", false), messages, getLogger());
+        pm.registerEvents(parkour, this);
+        registerCommand("parkour", "Parkour courses and best times", List.of("pk"), parkour);
         final dev.aponder.fadedrun.territories.streets.DuelService duelsRef = duels;
         families.onSeasonEnd(name -> {
             recap.endSeason(name);
@@ -461,6 +481,8 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         if (referrals != null) tasks.add(getServer().getScheduler().runTaskTimer(this, referrals::tick, 20L * 60, 20L * 60));
         if (duels != null) tasks.add(getServer().getScheduler().runTaskTimer(this, duels::tick, 20L, 20L));
         if (bossRaid != null) tasks.add(getServer().getScheduler().runTaskTimer(this, bossRaid::tick, 20L * 20, 20L * 20));
+        if (eventWorlds != null) tasks.add(getServer().getScheduler().runTaskTimer(this, eventWorlds::tick, 20L * 10, 20L * 20));
+        if (mobArena != null) tasks.add(getServer().getScheduler().runTaskTimer(this, mobArena::tick, 20L, 20L));
         if (recap != null) tasks.add(getServer().getScheduler().runTaskTimer(this, recap::flush, 20L * 60, 20L * 60));
         if (moneyReport != null) tasks.add(getServer().getScheduler().runTaskTimer(this, moneyReport::snapshotIfDue, 20L * 90, 20L * 60 * 30));
         tasks.add(getServer().getScheduler().runTaskTimer(this, progression::flush, 20L * 5, 20L * 5));
@@ -500,6 +522,7 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
     public void onDisable() {
         tasks.forEach(BukkitTask::cancel);
         tasks.clear();
+        if (mobArena != null) mobArena.stopAll();
         if (families != null) {
             families.flush();
         }
@@ -609,6 +632,9 @@ public final class FadedTerritoriesPlugin extends JavaPlugin implements Listener
         duelSettings = duelSettings(loadYaml("streets.yml", true));
         reportSettings = reportSettings(loadYaml("streets.yml", true));
         bossSettings = bossSettings(loadYaml("bossraid.yml", true));
+        eventWorldSettings = dev.aponder.fadedrun.territories.events.EventWorlds.Settings.from(loadYaml("eventworlds.yml", true));
+        mobArenaSettings = dev.aponder.fadedrun.territories.events.MobArena.Settings.from(loadYaml("mobarena.yml", true));
+        if (parkour != null) parkour.reload();
         if (alembicSettings != null) {
             alembicSettings = dev.aponder.fadedrun.territories.season.FactionAlembic.Settings.from(loadYaml("alembic.yml", true));
         }

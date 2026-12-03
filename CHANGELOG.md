@@ -5,6 +5,10 @@ All notable changes to FadedTerritories. Versions follow [Semantic Versioning](h
 ## [0.1.0-SNAPSHOT] - 2026-11-24
 
 ### Added (Season 5)
+- Event worlds, mob arena and parkour (docs/EVENTS.md): Abandoned City opens every weekend as a PvP loot zone with
+  supply crates, roaming mutants and double family kill points (`/abandoned`); the PvP Map opens for tournaments
+  (`/eventworld`); a wave-based mob arena on the four Season 3 arenas (`/ma`) paying per wave and frontier
+  ingredients at milestones; parkour courses with best times and daily rewards (`/pk`); ten Season 4 duel arenas.
 - Informants, duels, reports and the weekly boss raid (docs/STREETS.md, docs/SEASON.md): `/tip <player>` at an
   informant spot pays to give a rival Heat and tell Wardens on duty where they are; `/duel <player>` ranked 1v1s in your
   own gear with nothing lost, an Elo ladder (`/duel top`) and season rewards; `/report` and `/appeal` tickets with a
